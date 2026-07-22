@@ -1,0 +1,12 @@
+export const USE_AI_GENERATION = false;
+
+export const REVIEW_THRESHOLD_PERCENT = 70;
+export const TEST_MODE_QUESTION_COUNT = 20;
+export const TEST_MODE_MINUTES = 30;
+export const FULL_EXAM_MCQ_COUNT = 50;
+export const FULL_EXAM_SIMULATION_COUNT = 7;
+export const FULL_EXAM_MINUTES = 240;
+export const READINESS_TARGET_MCQ_PERCENT = 80;
+export const READINESS_TARGET_SIM_PERCENT = 75;
+export const READINESS_TARGET_DRILL_PERCENT = 85;
+export const READINESS_TARGET_EXAM_PERCENT = 75;

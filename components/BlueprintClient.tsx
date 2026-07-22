@@ -1,0 +1,193 @@
+"use client";
+
+import { useProgress } from "@/components/ProgressProvider";
+import { areas, getArea } from "@/data/areas";
+import { getBlueprintTasksByTopic } from "@/data/blueprintTasks";
+import { formulaDrills } from "@/data/formulaDrills";
+import { questions } from "@/data/questions";
+import { simulations } from "@/data/simulations";
+import { getTopicsByArea, topics } from "@/data/topics";
+import { percent } from "@/lib/progress";
+import type { AreaId, BlueprintTask, UserProgress } from "@/types";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+
+function isTaskCovered(task: BlueprintTask, progress: UserProgress) {
+  if (task.skillLevel === "Remembering and Understanding") {
+    return progress.reviewedTopics.includes(task.topicId);
+  }
+
+  const topicQuestionIds = questions
+    .filter((question) => question.topicId === task.topicId)
+    .map((question) => question.id);
+  const hasQuestionAttempt = topicQuestionIds.some(
+    (questionId) => progress.questionAttempts[questionId],
+  );
+  const topicDrillIds = formulaDrills
+    .filter((drill) => drill.topicId === task.topicId)
+    .map((drill) => drill.id);
+  const hasDrillAttempt = topicDrillIds.some(
+    (drillId) => progress.formulaDrillAttempts[drillId],
+  );
+
+  if (task.skillLevel === "Application") {
+    return hasQuestionAttempt || hasDrillAttempt;
+  }
+
+  return simulations
+    .filter((simulation) => simulation.topicIds.includes(task.topicId))
+    .some((simulation) => (progress.simulationAttempts[simulation.id] ?? []).length > 0);
+}
+
+export function BlueprintClient() {
+  const { progress } = useProgress();
+  const [areaFilter, setAreaFilter] = useState<AreaId | "all">("all");
+  const visibleTopics = useMemo(
+    () => (areaFilter === "all" ? topics : getTopicsByArea(areaFilter)),
+    [areaFilter],
+  );
+  const visibleTasks = visibleTopics.flatMap((topic) =>
+    getBlueprintTasksByTopic(topic.id),
+  );
+  const coveredTasks = visibleTasks.filter((task) => isTaskCovered(task, progress));
+  const overallTasks = topics.flatMap((topic) => getBlueprintTasksByTopic(topic.id));
+  const overallCovered = overallTasks.filter((task) => isTaskCovered(task, progress));
+
+  return (
+    <div className="space-y-6">
+      <section className="rounded-md border border-border bg-panel p-5">
+        <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
+          Blueprint Tracker
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold text-foreground">
+          FAR coverage by skill level
+        </h1>
+        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
+          This tracker treats each topic as three exam skills: remember the rule,
+          apply it in calculations or MCQs, and analyze it in simulation-style
+          cases. Use it as a practical coverage map, not an official AICPA score.
+        </p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <Metric
+            label="Overall coverage"
+            value={`${percent(overallCovered.length, overallTasks.length)}%`}
+          />
+          <Metric label="Covered tasks" value={`${overallCovered.length}/${overallTasks.length}`} />
+          <Metric label="Topics" value={topics.length.toString()} />
+        </div>
+      </section>
+
+      <section className="grid gap-3 rounded-md border border-border bg-panel p-4 md:grid-cols-[1fr_auto] md:items-end">
+        <label className="space-y-2 text-sm font-semibold text-slate-700">
+          FAR area
+          <select
+            value={areaFilter}
+            onChange={(event) => setAreaFilter(event.target.value as AreaId | "all")}
+            className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm font-normal text-foreground"
+          >
+            <option value="all">All areas</option>
+            {areas.map((area) => (
+              <option key={area.id} value={area.id}>
+                {area.shortTitle}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="rounded-md bg-panel-muted px-3 py-2 text-sm font-semibold text-slate-700">
+          {percent(coveredTasks.length, visibleTasks.length)}% visible coverage
+        </div>
+      </section>
+
+      <section className="grid gap-4">
+        {visibleTopics.map((topic) => {
+          const area = getArea(topic.areaId);
+          const tasks = getBlueprintTasksByTopic(topic.id);
+          const topicCovered = tasks.filter((task) => isTaskCovered(task, progress));
+
+          return (
+            <article key={topic.id} className="rounded-md border border-border bg-panel p-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-accent-strong">
+                    {area?.shortTitle}
+                  </p>
+                  <h2 className="mt-2 text-xl font-semibold text-foreground">
+                    {topic.name}
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    {topic.summary}
+                  </p>
+                </div>
+                <div className="rounded-sm bg-panel-muted px-3 py-2 text-sm font-semibold text-slate-700">
+                  {topicCovered.length}/{tasks.length} covered
+                </div>
+              </div>
+              <div className="mt-5 grid gap-3">
+                {tasks.map((task) => {
+                  const covered = isTaskCovered(task, progress);
+                  return (
+                    <div
+                      key={task.id}
+                      className="grid gap-2 rounded-md border border-border bg-white p-4 md:grid-cols-[180px_1fr_auto] md:items-center"
+                    >
+                      <span className="text-sm font-semibold text-slate-700">
+                        {task.skillLevel}
+                      </span>
+                      <p className="text-sm leading-6 text-slate-600">{task.task}</p>
+                      <span
+                        className={`w-fit rounded-sm px-2 py-1 text-xs font-semibold ${
+                          covered
+                            ? "bg-green-50 text-success"
+                            : "bg-amber-50 text-warning"
+                        }`}
+                      >
+                        {covered ? "Covered" : "Open"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Link
+                  href={`/study/${topic.areaId}/${topic.id}`}
+                  className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                >
+                  Study
+                </Link>
+                <Link
+                  href={`/practice/${topic.id}`}
+                  className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                >
+                  Practice
+                </Link>
+                <Link
+                  href="/simulations"
+                  className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                >
+                  Simulations
+                </Link>
+                <Link
+                  href="/drills"
+                  className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                >
+                  Drills
+                </Link>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    </div>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-md border border-border bg-panel-muted p-3">
+      <p className="text-xs font-semibold uppercase tracking-normal text-slate-500">
+        {label}
+      </p>
+      <p className="mt-1 text-2xl font-semibold text-foreground">{value}</p>
+    </div>
+  );
+}
