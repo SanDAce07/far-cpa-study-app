@@ -10,18 +10,32 @@ const applicationVerbs: Record<string, string> = {
     "Classify donor restrictions, releases, contribution revenue, and functional expenses.",
   "governmental-accounting-foundations":
     "Determine the proper fund type, basis of accounting, and government-wide conversion effect.",
+  "special-purpose-frameworks":
+    "Convert selected cash, modified-cash, and income-tax-basis amounts to accrual-basis presentation and identify proper statement titles.",
+  "financial-statement-ratios-performance-metrics":
+    "Calculate and interpret profitability, liquidity, solvency, turnover, market, and budget-to-actual performance metrics.",
   "trade-receivables":
     "Estimate credit losses, record write-offs and recoveries, and measure receivables at net realizable value.",
   inventory:
     "Compute inventory cost, ownership, cost of goods sold, and lower-of-cost write-downs.",
   "property-plant-equipment":
     "Calculate depreciation, capitalization, impairment indicators, and disposal gains or losses.",
+  "investments-fair-value":
+    "Measure fair-value financial assets, investment income, realized gains and losses, and unrealized effects in earnings or OCI.",
+  "investments-amortized-cost":
+    "Compute amortized-cost debt investment carrying amounts, effective-interest income, premium or discount amortization, and credit-loss allowances.",
+  "equity-method-investments":
+    "Calculate equity-method investment income, dividends, basis-difference amortization, and carrying amount rollforwards.",
+  "asset-retirement-exit-obligations":
+    "Measure asset retirement obligations, accretion expense, asset depreciation, and exit or disposal liabilities from commitment dates.",
   "long-term-debt":
     "Compute bond issue price, effective interest expense, amortization, carrying amount, and extinguishment effects.",
   "deferred-taxes-income-taxes":
-    "Identify temporary differences and calculate deferred tax assets, liabilities, and valuation allowances.",
+    "Compute current and deferred tax provision amounts, valuation allowance effects, uncertain tax position recognition, and income tax entries.",
   "revenue-recognition":
     "Apply the five-step model, allocate transaction price, and recognize revenue at the proper time.",
+  "fair-value-measurements":
+    "Classify fair value inputs, select valuation approaches, and apply market participant, principal market, and highest-and-best-use assumptions.",
   "lessee-accounting":
     "Measure lease liability, right-of-use asset, classification, and subsequent lease expense.",
   "business-combinations":

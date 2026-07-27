@@ -3,6 +3,7 @@
 import { ProgressBar } from "@/components/ProgressBar";
 import { useProgress } from "@/components/ProgressProvider";
 import { areas, getArea } from "@/data/areas";
+import { FAR_PRIMARY_PREP_TARGETS } from "@/data/farExamSpec";
 import { simulations } from "@/data/simulations";
 import { getTopic } from "@/data/topics";
 import Link from "next/link";
@@ -50,15 +51,20 @@ export function SimulationHubClient() {
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
           These simulations train the calculation, classification, and journal-entry
-          decisions that MCQs alone do not fully test. Aim to complete at least
-          seven with a 75% or better average before relying on full exam scores.
+          decisions that MCQs alone do not fully test. Aim to complete the
+          primary-prep simulation gate before relying on full exam scores.
         </p>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <Metric label="Completed" value={`${completedCount}/${simulations.length}`} />
           <Metric label="Average best" value={averageBest === null ? "-" : `${averageBest}%`} />
           <Metric
             label="Exam target"
-            value={completedCount >= 7 && (averageBest ?? 0) >= 75 ? "Met" : "Build"}
+            value={
+              completedCount >= FAR_PRIMARY_PREP_TARGETS.uniqueSimulationsAttemptedGate &&
+              (averageBest ?? 0) >= 80
+                ? "Met"
+                : "Build"
+            }
           />
         </div>
       </section>
@@ -96,6 +102,7 @@ export function SimulationHubClient() {
                 <div>
                   <p className="text-sm font-semibold text-accent-strong">
                     {area?.shortTitle} | {simulation.skillLevel}
+                    {simulation.format ? ` | ${simulation.format}` : ""}
                   </p>
                   <h2 className="mt-2 text-xl font-semibold text-foreground">
                     {simulation.title}

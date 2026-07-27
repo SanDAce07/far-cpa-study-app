@@ -1,6 +1,8 @@
+import { getFarBlueprintGroupForTopic } from "@/data/farExamSpec";
+import { generatedFarQuestions } from "@/data/generatedFarQuestions";
 import rawQuestionBank from "@/data/far-question-bank.json";
 import { topics } from "@/data/topics";
-import type { AreaId, Difficulty, Question } from "@/types";
+import type { AreaId, Difficulty, FarSkillLevel, Question, QuestionSource } from "@/types";
 
 interface RawQuestion {
   id: string;
@@ -11,6 +13,9 @@ interface RawQuestion {
   correctIndex: number;
   rationale: string;
   difficulty: Difficulty;
+  skillLevel?: FarSkillLevel;
+  blueprintGroupId?: string;
+  source?: QuestionSource;
 }
 
 const topicIdMap: Record<string, string> = {
@@ -51,6 +56,14 @@ function asCorrectIndex(index: number): 0 | 1 | 2 | 3 {
   throw new Error("FAR question correctIndex must be 0, 1, 2, or 3.");
 }
 
+function inferSkillLevel(difficulty: Difficulty): FarSkillLevel {
+  if (difficulty === "easy") {
+    return "Remembering and Understanding";
+  }
+
+  return difficulty === "medium" ? "Application" : "Analysis";
+}
+
 function normalizeQuestion(question: RawQuestion): Question {
   const topicId = topicIdMap[question.topicId] ?? question.topicId;
   const areaId = topicAreas.get(topicId);
@@ -68,12 +81,17 @@ function normalizeQuestion(question: RawQuestion): Question {
     correctIndex: asCorrectIndex(question.correctIndex),
     rationale: question.rationale,
     difficulty: question.difficulty,
+    skillLevel: question.skillLevel ?? inferSkillLevel(question.difficulty),
+    blueprintGroupId:
+      question.blueprintGroupId ?? getFarBlueprintGroupForTopic(topicId)?.id ?? "unmapped",
+    source: question.source ?? "curated-bank",
   };
 }
 
-export const questions: Question[] = (rawQuestionBank as RawQuestion[]).map(
-  normalizeQuestion,
-);
+export const questions: Question[] = [
+  ...(rawQuestionBank as RawQuestion[]).map(normalizeQuestion),
+  ...generatedFarQuestions,
+];
 
 export function getQuestionsByTopic(topicId: string) {
   return questions.filter((question) => question.topicId === topicId);

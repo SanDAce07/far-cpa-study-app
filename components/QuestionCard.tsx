@@ -1,5 +1,6 @@
 "use client";
 
+import { getFarBlueprintGroup } from "@/data/farExamSpec";
 import type { Question } from "@/types";
 
 const letters = ["A", "B", "C", "D"];
@@ -14,6 +15,7 @@ export function QuestionCard({
   onSelect: (choiceIndex: number) => void;
 }) {
   const answered = selectedIndex !== null;
+  const blueprintGroup = getFarBlueprintGroup(question.blueprintGroupId);
 
   return (
     <section className="rounded-md border border-border bg-panel p-5">
@@ -24,6 +26,14 @@ export function QuestionCard({
         <span className="text-xs font-semibold text-slate-500">
           Question {question.id.split("-").at(-1)}
         </span>
+        <span className="rounded-sm bg-panel-muted px-2 py-1 text-xs font-semibold text-slate-600">
+          {question.skillLevel}
+        </span>
+        {blueprintGroup ? (
+          <span className="rounded-sm bg-panel-muted px-2 py-1 text-xs font-semibold text-slate-600">
+            {blueprintGroup.code}
+          </span>
+        ) : null}
       </div>
       <h2 className="mt-4 text-xl font-semibold leading-8 text-foreground">
         {question.stem}

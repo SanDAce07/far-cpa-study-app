@@ -9,6 +9,7 @@ import { formulaDrills } from "@/data/formulaDrills";
 import { questions } from "@/data/questions";
 import { simulations } from "@/data/simulations";
 import { topics } from "@/data/topics";
+import { getFarBankSnapshot } from "@/lib/farDiagnostics";
 import { getAllAreaStats, getContinueTopic, getWeakestArea } from "@/lib/progress";
 import { getReadinessReport } from "@/lib/readiness";
 import Link from "next/link";
@@ -20,6 +21,7 @@ export function DashboardClient() {
   const weakestArea = weakestAreaStats ? getArea(weakestAreaStats.areaId) : null;
   const continueTopic = getContinueTopic(progress);
   const readiness = getReadinessReport(progress);
+  const bankSnapshot = getFarBankSnapshot();
   const reviewedCount = progress.reviewedTopics.length;
   const attemptedCount = Object.keys(progress.questionAttempts).length;
 
@@ -34,9 +36,9 @@ export function DashboardClient() {
             Build FAR exam readiness from study notes, MCQs, simulations, and drills.
           </h1>
           <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-            Content is organized around the three FAR areas from the supplied
-            syllabus. Progress, reviews, attempts, simulations, drills, and test
-            history stay on this device through localStorage.
+            Content is organized around the current FAR Blueprint areas and
+            weighted by exam content and skill allocation. Progress, reviews,
+            attempts, simulations, drills, and test history stay on this device.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
@@ -45,8 +47,33 @@ export function DashboardClient() {
           <Metric label="Questions" value={questions.length.toString()} />
           <Metric label="Simulations" value={simulations.length.toString()} />
           <Metric label="Drills" value={formulaDrills.length.toString()} />
-          <Metric label="F1-F6 Modules" value={courseGuideModules.length.toString()} />
+          <Metric label="Generated MCQs" value={bankSnapshot.generatedQuestionCount.toString()} />
           <Metric label="Reviewed" value={ready ? reviewedCount.toString() : "-"} />
+        </div>
+      </section>
+
+      <section className="rounded-md border border-border bg-panel p-5">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
+            FAR primary-prep calibration
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold text-foreground">
+            Bank volume now meets the FAR-only target
+          </h2>
+        </div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <Metric
+            label="MCQ target"
+            value={`${bankSnapshot.targetMcqProgressPercent}%`}
+          />
+          <Metric
+            label="TBS target"
+            value={`${bankSnapshot.targetSimulationProgressPercent}%`}
+          />
+          <Metric
+            label="Drill target"
+            value={`${bankSnapshot.targetDrillProgressPercent}%`}
+          />
         </div>
       </section>
 
@@ -110,6 +137,32 @@ export function DashboardClient() {
               >
                 {section.actionLabel}
               </Link>
+            </article>
+          ))}
+        </div>
+        <div className="mt-5 grid gap-3 lg:grid-cols-3">
+          {readiness.gates.map((gate) => (
+            <article
+              key={gate.id}
+              className={`rounded-md border p-4 ${
+                gate.passed
+                  ? "border-green-200 bg-green-50"
+                  : "border-amber-200 bg-amber-50"
+              }`}
+            >
+              <p
+                className={`text-xs font-semibold uppercase tracking-normal ${
+                  gate.passed ? "text-success" : "text-warning"
+                }`}
+              >
+                {gate.passed ? "Gate met" : "Gate open"}
+              </p>
+              <h3 className="mt-2 text-sm font-semibold text-foreground">
+                {gate.label}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {gate.detail}
+              </p>
             </article>
           ))}
         </div>

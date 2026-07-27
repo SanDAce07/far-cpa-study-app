@@ -17,7 +17,7 @@ export const areas: ContentArea[] = [
     weight: "30-40%",
     weightRange: [30, 40],
     description:
-      "Recognition, measurement, and disclosure for frequently tested assets, liabilities, equity, and income taxes.",
+      "Recognition, measurement, and disclosure for frequently tested assets, liabilities, equity, investments, and valuation-related account balances.",
   },
   {
     id: "area-3",
@@ -26,7 +26,7 @@ export const areas: ContentArea[] = [
     weight: "25-35%",
     weightRange: [25, 35],
     description:
-      "Transaction-level accounting for changes, contingencies, revenue, leases, combinations, consolidation, and specialized transactions.",
+      "Transaction-level accounting for changes, contingencies, revenue, income taxes, fair value measurements, leases, and subsequent events.",
   },
 ];
 

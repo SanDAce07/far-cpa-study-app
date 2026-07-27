@@ -1,6 +1,7 @@
+import { generatedStudyDeepDives } from "@/data/generatedStudyDeepDives";
 import type { StudyDeepDive } from "@/types";
 
-export const studyDeepDives: StudyDeepDive[] = [
+const baseStudyDeepDives: StudyDeepDive[] = [
   {
     topicId: "conceptual-framework-gaap-hierarchy",
     concepts: [
@@ -1389,6 +1390,11 @@ export const studyDeepDives: StudyDeepDive[] = [
       "Fair value hedge and cash flow hedge accounting differ.",
     ],
   },
+];
+
+export const studyDeepDives: StudyDeepDive[] = [
+  ...baseStudyDeepDives,
+  ...generatedStudyDeepDives,
 ];
 
 export function getStudyDeepDive(topicId: string) {

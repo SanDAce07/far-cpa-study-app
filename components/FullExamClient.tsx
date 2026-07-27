@@ -2,6 +2,7 @@
 
 import { useProgress } from "@/components/ProgressProvider";
 import { areas, getArea } from "@/data/areas";
+import { FAR_CONTENT_AREAS, FAR_EXAM_FORMAT } from "@/data/farExamSpec";
 import { simulations } from "@/data/simulations";
 import { getTopic } from "@/data/topics";
 import {
@@ -50,18 +51,42 @@ function formatTime(seconds: number) {
 }
 
 function buildSimulationSet() {
-  const slots: Record<AreaId, number> = {
-    "area-1": 2,
-    "area-2": 2,
-    "area-3": 3,
-  };
+  const totalWeight = FAR_CONTENT_AREAS.reduce((sum, area) => sum + area.midpoint, 0);
+  const rawSlots = FAR_CONTENT_AREAS.map((area) => {
+    const exact = (FULL_EXAM_SIMULATION_COUNT * area.midpoint) / totalWeight;
+    return {
+      areaId: area.areaId,
+      exact,
+      slots: Math.floor(exact),
+    };
+  });
+  let assigned = rawSlots.reduce((sum, area) => sum + area.slots, 0);
+  rawSlots
+    .sort((left, right) => right.exact - right.slots - (left.exact - left.slots))
+    .forEach((area) => {
+      if (assigned < FULL_EXAM_SIMULATION_COUNT) {
+        area.slots += 1;
+        assigned += 1;
+      }
+    });
 
-  return areas.flatMap((area) =>
-    simulations
-      .filter((simulation) => simulation.areaId === area.id)
-      .sort((left, right) => left.id.localeCompare(right.id))
-      .slice(0, slots[area.id]),
+  const selected = rawSlots.flatMap((slot) =>
+    shuffle(
+      simulations.filter((simulation) => simulation.areaId === slot.areaId),
+    ).slice(0, slot.slots),
   );
+
+  return shuffle(selected);
+}
+
+function shuffle<T>(items: T[]) {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+  }
+
+  return copy;
 }
 
 function calculateFullExamResult(
@@ -161,6 +186,41 @@ export function FullExamClient() {
       ).length,
     0,
   );
+  const mcqTestlets = useMemo(
+    () => [
+      {
+        label: FAR_EXAM_FORMAT.testlets[0].label,
+        questions: examQuestions.slice(0, FAR_EXAM_FORMAT.testlets[0].mcqs),
+        offset: 0,
+      },
+      {
+        label: FAR_EXAM_FORMAT.testlets[1].label,
+        questions: examQuestions.slice(
+          FAR_EXAM_FORMAT.testlets[0].mcqs,
+          FAR_EXAM_FORMAT.testlets[0].mcqs + FAR_EXAM_FORMAT.testlets[1].mcqs,
+        ),
+        offset: FAR_EXAM_FORMAT.testlets[0].mcqs,
+      },
+    ],
+    [examQuestions],
+  );
+  const simulationTestlets = useMemo(() => {
+    const tbsTestlets = FAR_EXAM_FORMAT.testlets.filter(
+      (testlet) => testlet.simulations > 0,
+    );
+
+    return tbsTestlets.map((testlet, index) => {
+      const start = tbsTestlets
+        .slice(0, index)
+        .reduce((sum, priorTestlet) => sum + priorTestlet.simulations, 0);
+
+      return {
+        label: testlet.label,
+        simulations: examSimulations.slice(start, start + testlet.simulations),
+        offset: start,
+      };
+    });
+  }, [examSimulations]);
 
   const finishExam = useCallback(() => {
     if (status !== "running" || examQuestions.length === 0) {
@@ -320,7 +380,7 @@ export function FullExamClient() {
             <Metric label="Time left" value={formatTime(secondsRemaining)} />
             <Metric
               label="Target"
-              value={result.scorePercent >= 75 ? "Met" : "Keep building"}
+              value={result.scorePercent >= 80 ? "Met" : "Keep building"}
             />
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -444,133 +504,149 @@ export function FullExamClient() {
         </div>
       </section>
 
-      <section className="rounded-md border border-border bg-panel p-5">
-        <h2 className="text-xl font-semibold text-foreground">
-          Multiple-choice questions
-        </h2>
-        <div className="mt-5 grid gap-4">
-          {examQuestions.map((question, questionIndex) => (
-            <article key={question.id} className="rounded-md border border-border bg-white p-4">
-              <p className="text-sm font-semibold text-slate-500">
-                Question {questionIndex + 1} | {getArea(question.areaId)?.shortTitle}
-              </p>
-              <h3 className="mt-2 text-base font-semibold leading-7 text-foreground">
-                {question.stem}
-              </h3>
-              <div className="mt-4 grid gap-2">
-                {question.choices.map((choice, choiceIndex) => (
-                  <label
-                    key={`${question.id}-${choiceIndex}`}
-                    className={`rounded-md border px-3 py-2 text-sm leading-6 transition ${
-                      mcqAnswers[question.id] === choiceIndex
-                        ? "border-accent bg-accent-soft text-accent-strong"
-                        : "border-border bg-white text-slate-700"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name={question.id}
-                      checked={mcqAnswers[question.id] === choiceIndex}
-                      onChange={() =>
-                        setMcqAnswers((current) => ({
-                          ...current,
-                          [question.id]: choiceIndex,
-                        }))
-                      }
-                      className="mr-2"
-                    />
-                    {choice}
-                  </label>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-md border border-border bg-panel p-5">
-        <h2 className="text-xl font-semibold text-foreground">
-          Task-based simulations
-        </h2>
-        <div className="mt-5 grid gap-5">
-          {examSimulations.map((simulation, simulationIndex) => (
-            <article
-              key={simulation.id}
-              className="rounded-md border border-border bg-white p-4"
-            >
-              <p className="text-sm font-semibold text-accent-strong">
-                Simulation {simulationIndex + 1} | {simulation.title}
-              </p>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                {simulation.scenario}
-              </p>
-              <div className="mt-4 grid gap-3 lg:grid-cols-2">
-                {simulation.exhibits.map((exhibit) => (
-                  <div
-                    key={exhibit.title}
-                    className="rounded-md border border-border bg-panel-muted p-3"
-                  >
-                    <h3 className="text-sm font-semibold text-foreground">
-                      {exhibit.title}
-                    </h3>
-                    <ul className="mt-2 space-y-1 text-sm leading-6 text-slate-700">
-                      {exhibit.lines.map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4 grid gap-3">
-                {simulation.tasks.map((task, taskIndex) => (
-                  <div
-                    key={task.id}
-                    className="rounded-md border border-border bg-panel p-4"
-                  >
-                    <label className="block text-sm font-semibold leading-6 text-foreground">
-                      Task {taskIndex + 1}. {task.prompt}
-                    </label>
-                    {task.type === "select" ? (
-                      <select
-                        value={simulationAnswers[simulation.id]?.[task.id] ?? ""}
-                        onChange={(event) =>
-                          setSimulationAnswer(
-                            simulation.id,
-                            task.id,
-                            event.target.value,
-                          )
-                        }
-                        className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground"
-                      >
-                        <option value="">Select an answer</option>
-                        {task.choices?.map((choice) => (
-                          <option key={choice} value={choice}>
-                            {choice}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
+      {mcqTestlets.map((testlet) => (
+        <section
+          key={testlet.label}
+          className="rounded-md border border-border bg-panel p-5"
+        >
+          <h2 className="text-xl font-semibold text-foreground">
+            {testlet.label}
+          </h2>
+          <div className="mt-5 grid gap-4">
+            {testlet.questions.map((question, questionIndex) => (
+              <article
+                key={question.id}
+                className="rounded-md border border-border bg-white p-4"
+              >
+                <p className="text-sm font-semibold text-slate-500">
+                  Question {testlet.offset + questionIndex + 1} |{" "}
+                  {getArea(question.areaId)?.shortTitle} | {question.skillLevel}
+                </p>
+                <h3 className="mt-2 text-base font-semibold leading-7 text-foreground">
+                  {question.stem}
+                </h3>
+                <div className="mt-4 grid gap-2">
+                  {question.choices.map((choice, choiceIndex) => (
+                    <label
+                      key={`${question.id}-${choiceIndex}`}
+                      className={`rounded-md border px-3 py-2 text-sm leading-6 transition ${
+                        mcqAnswers[question.id] === choiceIndex
+                          ? "border-accent bg-accent-soft text-accent-strong"
+                          : "border-border bg-white text-slate-700"
+                      }`}
+                    >
                       <input
-                        value={simulationAnswers[simulation.id]?.[task.id] ?? ""}
-                        onChange={(event) =>
-                          setSimulationAnswer(
-                            simulation.id,
-                            task.id,
-                            event.target.value,
-                          )
+                        type="radio"
+                        name={question.id}
+                        checked={mcqAnswers[question.id] === choiceIndex}
+                        onChange={() =>
+                          setMcqAnswers((current) => ({
+                            ...current,
+                            [question.id]: choiceIndex,
+                          }))
                         }
-                        inputMode={task.type === "number" ? "decimal" : "text"}
-                        className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground"
-                        placeholder="Enter answer"
+                        className="mr-2"
                       />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+                      {choice}
+                    </label>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {simulationTestlets.map((testlet) => (
+        <section
+          key={testlet.label}
+          className="rounded-md border border-border bg-panel p-5"
+        >
+          <h2 className="text-xl font-semibold text-foreground">
+            {testlet.label}
+          </h2>
+          <div className="mt-5 grid gap-5">
+            {testlet.simulations.map((simulation, simulationIndex) => (
+              <article
+                key={simulation.id}
+                className="rounded-md border border-border bg-white p-4"
+              >
+                <p className="text-sm font-semibold text-accent-strong">
+                  Simulation {testlet.offset + simulationIndex + 1} |{" "}
+                  {simulation.title}
+                  {simulation.format ? ` | ${simulation.format}` : ""}
+                </p>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  {simulation.scenario}
+                </p>
+                <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                  {simulation.exhibits.map((exhibit) => (
+                    <div
+                      key={exhibit.title}
+                      className="rounded-md border border-border bg-panel-muted p-3"
+                    >
+                      <h3 className="text-sm font-semibold text-foreground">
+                        {exhibit.title}
+                      </h3>
+                      <ul className="mt-2 space-y-1 text-sm leading-6 text-slate-700">
+                        {exhibit.lines.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 grid gap-3">
+                  {simulation.tasks.map((task, taskIndex) => (
+                    <div
+                      key={task.id}
+                      className="rounded-md border border-border bg-panel p-4"
+                    >
+                      <label className="block text-sm font-semibold leading-6 text-foreground">
+                        Task {taskIndex + 1}. {task.prompt}
+                      </label>
+                      {task.type === "select" ? (
+                        <select
+                          value={simulationAnswers[simulation.id]?.[task.id] ?? ""}
+                          onChange={(event) =>
+                            setSimulationAnswer(
+                              simulation.id,
+                              task.id,
+                              event.target.value,
+                            )
+                          }
+                          className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground"
+                        >
+                          <option value="">Select an answer</option>
+                          {task.choices?.map((choice) => (
+                            <option key={choice} value={choice}>
+                              {choice}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          value={simulationAnswers[simulation.id]?.[task.id] ?? ""}
+                          onChange={(event) =>
+                            setSimulationAnswer(
+                              simulation.id,
+                              task.id,
+                              event.target.value,
+                            )
+                          }
+                          inputMode={task.type === "number" ? "decimal" : "text"}
+                          className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground"
+                          placeholder="Enter answer"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <section className="rounded-md border border-border bg-panel p-5">
         <div className="flex flex-wrap justify-between gap-3">

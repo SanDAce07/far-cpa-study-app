@@ -1,6 +1,7 @@
+import { generatedStudyGuides } from "@/data/generatedStudyGuides";
 import type { StudyGuide } from "@/types";
 
-export const studyGuides: StudyGuide[] = [
+const baseStudyGuides: StudyGuide[] = [
   {
     topicId: "conceptual-framework-gaap-hierarchy",
     explanation: `The conceptual framework explains what financial reporting is trying to accomplish: useful information for investors, creditors, and other users. FAR questions usually test whether you can connect recognition, measurement, relevance, faithful representation, comparability, consistency, and materiality to a practical fact pattern.
@@ -571,6 +572,11 @@ FAR coverage is basic: know fair value hedges, cash flow hedges, and the default
       "Confusing fair value hedge accounting with cash flow hedge accounting.",
     ],
   },
+];
+
+export const studyGuides: StudyGuide[] = [
+  ...baseStudyGuides,
+  ...generatedStudyGuides,
 ];
 
 export function getStudyGuide(topicId: string) {

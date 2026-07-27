@@ -1,8 +1,9 @@
 import { areas } from "@/data/areas";
+import { FAR_CONTENT_AREAS, FAR_SKILL_TARGETS } from "@/data/farExamSpec";
 import { questions } from "@/data/questions";
 import { topics } from "@/data/topics";
 import { TEST_MODE_QUESTION_COUNT, USE_AI_GENERATION } from "@/lib/config";
-import type { AreaId, Question, UserProgress } from "@/types";
+import type { AreaId, FarSkillLevel, Question, UserProgress } from "@/types";
 
 interface QuestionFilters {
   areaId?: AreaId;
@@ -53,18 +54,20 @@ export function getNextQuestion(filters: QuestionFilters = {}): Question | null 
 }
 
 function shuffled<T>(items: T[]) {
-  return [...items].sort((a, b) => {
-    const left = JSON.stringify(a);
-    const right = JSON.stringify(b);
-    return left.localeCompare(right);
-  });
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+  }
+
+  return copy;
 }
 
 function buildAreaSlots(count: number) {
-  const weightedAreas = areas.map((area) => {
-    const midpoint = (area.weightRange[0] + area.weightRange[1]) / 2;
-    return { areaId: area.id, midpoint };
-  });
+  const weightedAreas = FAR_CONTENT_AREAS.map((area) => ({
+    areaId: area.areaId,
+    midpoint: area.midpoint,
+  }));
   const totalWeight = weightedAreas.reduce((sum, area) => sum + area.midpoint, 0);
   const rawSlots = weightedAreas.map((area) => {
     const exact = (count * area.midpoint) / totalWeight;
@@ -94,9 +97,61 @@ function buildAreaSlots(count: number) {
   );
 }
 
+function buildSkillSlots(count: number) {
+  const skills = Object.entries(FAR_SKILL_TARGETS).map(([skillLevel, target]) => ({
+    skillLevel: skillLevel as FarSkillLevel,
+    midpoint: target.midpoint,
+  }));
+  const totalWeight = skills.reduce((sum, skill) => sum + skill.midpoint, 0);
+  const rawSlots = skills.map((skill) => {
+    const exact = (count * skill.midpoint) / totalWeight;
+    return {
+      skillLevel: skill.skillLevel,
+      exact,
+      slots: Math.floor(exact),
+    };
+  });
+  let assigned = rawSlots.reduce((sum, skill) => sum + skill.slots, 0);
+
+  shuffled(rawSlots)
+    .sort((left, right) => right.exact - right.slots - (left.exact - left.slots))
+    .forEach((skill) => {
+      if (assigned < count) {
+        skill.slots += 1;
+        assigned += 1;
+      }
+    });
+
+  return rawSlots.reduce(
+    (slots, skill) => ({
+      ...slots,
+      [skill.skillLevel]: skill.slots,
+    }),
+    {} as Record<FarSkillLevel, number>,
+  );
+}
+
+function pickQuestions(
+  pool: Question[],
+  quota: number,
+  picked: Question[],
+  usedQuestionIds: Set<string>,
+) {
+  shuffled(pool).forEach((question) => {
+    if (picked.length >= quota || usedQuestionIds.has(question.id)) {
+      return;
+    }
+
+    picked.push(question);
+    usedQuestionIds.add(question.id);
+  });
+}
+
 export function buildMcqSet(count: number) {
   const areaSlots = buildAreaSlots(count);
+  const skillSlots = buildSkillSlots(count);
   const picked: Question[] = [];
+  const usedQuestionIds = new Set<string>();
 
   areas.forEach((area) => {
     const areaTopics = topics.filter((topic) => topic.areaId === area.id);
@@ -104,24 +159,49 @@ export function buildMcqSet(count: number) {
       areaSlots[area.id],
       questions.filter((question) => question.areaId === area.id).length,
     );
+    const areaPool = questions.filter((question) => question.areaId === area.id);
+    const areaSkillSlots = Object.entries(skillSlots).map(([skillLevel, skillQuota]) => ({
+      skillLevel: skillLevel as FarSkillLevel,
+      quota: Math.max(1, Math.round((quota * skillQuota) / count)),
+    }));
+
+    areaSkillSlots.forEach(({ skillLevel, quota: skillQuota }) => {
+      const areaPickedCount = picked.filter((question) => question.areaId === area.id)
+        .length;
+      const remainingAreaSlots = Math.max(0, quota - areaPickedCount);
+      if (remainingAreaSlots === 0) {
+        return;
+      }
+
+      pickQuestions(
+        areaPool.filter((question) => question.skillLevel === skillLevel),
+        picked.length + Math.min(skillQuota, remainingAreaSlots),
+        picked,
+        usedQuestionIds,
+      );
+    });
+
     const topicQueues = areaTopics.map((topic) =>
-      shuffled(questions.filter((question) => question.topicId === topic.id)),
+      shuffled(areaPool.filter((question) => question.topicId === topic.id)),
     );
 
     let cursor = 0;
     while (picked.filter((question) => question.areaId === area.id).length < quota) {
       const queue = topicQueues[cursor % topicQueues.length];
       const next = queue.shift();
-      if (next) {
+      if (next && !usedQuestionIds.has(next.id)) {
         picked.push(next);
+        usedQuestionIds.add(next.id);
       }
       cursor += 1;
 
-      if (topicQueues.every((topicQueue) => topicQueue.length === 0)) {
-        break;
-      }
+      if (topicQueues.every((topicQueue) => topicQueue.length === 0)) break;
     }
   });
+
+  if (picked.length < count) {
+    pickQuestions(questions, count, picked, usedQuestionIds);
+  }
 
   return shuffled(picked).slice(0, count);
 }

@@ -7,6 +7,7 @@ import { formulaDrills } from "@/data/formulaDrills";
 import { questions } from "@/data/questions";
 import { simulations } from "@/data/simulations";
 import { getTopicsByArea, topics } from "@/data/topics";
+import { getFarBankSnapshot, getFarGroupDiagnostics } from "@/lib/farDiagnostics";
 import { percent } from "@/lib/progress";
 import type { AreaId, BlueprintTask, UserProgress } from "@/types";
 import Link from "next/link";
@@ -52,6 +53,11 @@ export function BlueprintClient() {
   const coveredTasks = visibleTasks.filter((task) => isTaskCovered(task, progress));
   const overallTasks = topics.flatMap((topic) => getBlueprintTasksByTopic(topic.id));
   const overallCovered = overallTasks.filter((task) => isTaskCovered(task, progress));
+  const bankSnapshot = getFarBankSnapshot();
+  const groupDiagnostics = getFarGroupDiagnostics(progress);
+  const visibleGroups = groupDiagnostics.filter(
+    (group) => areaFilter === "all" || group.areaId === areaFilter,
+  );
 
   return (
     <div className="space-y-6">
@@ -72,8 +78,8 @@ export function BlueprintClient() {
             label="Overall coverage"
             value={`${percent(overallCovered.length, overallTasks.length)}%`}
           />
-          <Metric label="Covered tasks" value={`${overallCovered.length}/${overallTasks.length}`} />
-          <Metric label="Topics" value={topics.length.toString()} />
+          <Metric label="Official groups" value={groupDiagnostics.length.toString()} />
+          <Metric label="MCQs" value={bankSnapshot.questionCount.toString()} />
         </div>
       </section>
 
@@ -96,6 +102,55 @@ export function BlueprintClient() {
         <div className="rounded-md bg-panel-muted px-3 py-2 text-sm font-semibold text-slate-700">
           {percent(coveredTasks.length, visibleTasks.length)}% visible coverage
         </div>
+      </section>
+
+      <section className="grid gap-4">
+        {visibleGroups.map((group) => (
+          <article key={group.groupId} className="rounded-md border border-border bg-panel p-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-accent-strong">
+                  {group.code} | {group.priority}
+                </p>
+                <h2 className="mt-2 text-xl font-semibold text-foreground">
+                  {group.title}
+                </h2>
+                <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">
+                  {group.officialScope}
+                </p>
+              </div>
+              <span
+                className={`w-fit rounded-sm px-3 py-2 text-sm font-semibold ${
+                  group.status === "Exam-ready"
+                    ? "bg-green-50 text-success"
+                    : group.status === "Critical"
+                      ? "bg-rose-50 text-danger"
+                      : "bg-amber-50 text-warning"
+                }`}
+              >
+                {group.status}
+              </span>
+            </div>
+            <div className="mt-5 grid gap-3 sm:grid-cols-4">
+              <Metric
+                label="MCQs"
+                value={`${group.questionCount}/${group.targetMcqs}`}
+              />
+              <Metric
+                label="TBS/DRS"
+                value={`${group.simulationCount}/${group.targetTbs}`}
+              />
+              <Metric
+                label="Studied"
+                value={`${group.studiedTopicCount}/${group.totalTopicCount}`}
+              />
+              <Metric
+                label="Accuracy"
+                value={group.accuracyPercent === null ? "-" : `${group.accuracyPercent}%`}
+              />
+            </div>
+          </article>
+        ))}
       </section>
 
       <section className="grid gap-4">
