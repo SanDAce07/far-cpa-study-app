@@ -45,9 +45,17 @@ export function DashboardClient() {
           <Metric label="Areas" value={areas.length.toString()} />
           <Metric label="Topics" value={topics.length.toString()} />
           <Metric label="Questions" value={questions.length.toString()} />
+          <Metric
+            label="CPA-level MCQs"
+            value={bankSnapshot.cpaLevelQuestionCount.toString()}
+          />
+          <Metric
+            label="CPA-level mix"
+            value={`${bankSnapshot.cpaLevelQuestionPercent}%`}
+          />
           <Metric label="Simulations" value={simulations.length.toString()} />
           <Metric label="Drills" value={formulaDrills.length.toString()} />
-          <Metric label="Generated MCQs" value={bankSnapshot.generatedQuestionCount.toString()} />
+          <Metric label="Calc labs" value={bankSnapshot.generatedQuestionCount.toString()} />
           <Metric label="Reviewed" value={ready ? reviewedCount.toString() : "-"} />
         </div>
       </section>
@@ -58,13 +66,17 @@ export function DashboardClient() {
             FAR primary-prep calibration
           </p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">
-            Bank volume now meets the FAR-only target
+            Bank volume and CPA-level mix now support FAR-only prep
           </h2>
         </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <div className="mt-5 grid gap-3 sm:grid-cols-4">
           <Metric
             label="MCQ target"
             value={`${bankSnapshot.targetMcqProgressPercent}%`}
+          />
+          <Metric
+            label="CPA scenario MCQs"
+            value={bankSnapshot.cpaScenarioQuestionCount.toString()}
           />
           <Metric
             label="TBS target"

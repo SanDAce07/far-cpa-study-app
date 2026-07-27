@@ -9,7 +9,7 @@ import { questions } from "@/data/questions";
 import { simulations } from "@/data/simulations";
 import { topics } from "@/data/topics";
 import { percent } from "@/lib/progress";
-import type { AreaId, FarSkillLevel, UserProgress } from "@/types";
+import type { AreaId, FarSkillLevel, QuestionQualityTier, UserProgress } from "@/types";
 
 export interface FarGroupDiagnostic {
   groupId: string;
@@ -63,6 +63,23 @@ function countBySkill() {
   );
 }
 
+function countByQualityTier() {
+  const tiers: QuestionQualityTier[] = [
+    "cpa-level",
+    "foundation",
+    "calculation-lab",
+  ];
+
+  return tiers.reduce(
+    (counts, qualityTier) => ({
+      ...counts,
+      [qualityTier]: questions.filter((question) => question.qualityTier === qualityTier)
+        .length,
+    }),
+    {} as Record<QuestionQualityTier, number>,
+  );
+}
+
 function cappedPercent(numerator: number, denominator: number) {
   return Math.min(100, percent(numerator, denominator));
 }
@@ -70,6 +87,8 @@ function cappedPercent(numerator: number, denominator: number) {
 export function getFarBankSnapshot() {
   const areaCounts = countByArea();
   const skillCounts = countBySkill();
+  const qualityCounts = countByQualityTier();
+  const cpaLevelQuestionCount = qualityCounts["cpa-level"];
 
   return {
     questionCount: questions.length,
@@ -82,6 +101,12 @@ export function getFarBankSnapshot() {
     curatedQuestionCount: questions.filter(
       (question) => question.source === "curated-bank",
     ).length,
+    cpaScenarioQuestionCount: questions.filter(
+      (question) => question.source === "cpa-scenario",
+    ).length,
+    cpaLevelQuestionCount,
+    cpaLevelQuestionPercent: percent(cpaLevelQuestionCount, questions.length),
+    qualityCounts,
     areaCounts,
     areaPercents: FAR_CONTENT_AREAS.reduce(
       (counts, area) => ({
@@ -201,6 +226,10 @@ export function getFarReadinessGates(progress: UserProgress): FarReadinessGate[]
       (group.accuracyPercent ?? 0) >= FAR_PRIMARY_PREP_TARGETS.minimumGroupAccuracy,
   );
   const attemptedQuestionSet = new Set(attemptedQuestionIds);
+  const attemptedCpaLevelMcqs = questions.filter(
+    (question) =>
+      attemptedQuestionSet.has(question.id) && question.qualityTier === "cpa-level",
+  ).length;
   const attemptedAnalysisMcqs = questions.filter(
     (question) =>
       attemptedQuestionSet.has(question.id) && question.skillLevel === "Analysis",
@@ -235,6 +264,13 @@ export function getFarReadinessGates(progress: UserProgress): FarReadinessGate[]
         attemptedQuestionIds.length >=
         FAR_PRIMARY_PREP_TARGETS.uniqueMcqsAttemptedGate,
       detail: `${attemptedQuestionIds.length}/${FAR_PRIMARY_PREP_TARGETS.uniqueMcqsAttemptedGate} unique MCQs attempted.`,
+    },
+    {
+      id: "cpa-level-mcq-exposure",
+      label: "CPA-level MCQ exposure",
+      passed:
+        attemptedCpaLevelMcqs >= FAR_PRIMARY_PREP_TARGETS.cpaLevelMcqExposureGate,
+      detail: `${attemptedCpaLevelMcqs}/${FAR_PRIMARY_PREP_TARGETS.cpaLevelMcqExposureGate} attempted MCQs are scenario-based CPA-level items.`,
     },
     {
       id: "simulation-volume",

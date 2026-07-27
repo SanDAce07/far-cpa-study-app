@@ -68,6 +68,7 @@ export const FAR_PRIMARY_PREP_TARGETS = {
   simulations: 120,
   formulaDrills: 150,
   uniqueMcqsAttemptedGate: 1500,
+  cpaLevelMcqExposureGate: 900,
   uniqueSimulationsAttemptedGate: 90,
   fullExamGate: 4,
   minimumGroupAccuracy: 70,
@@ -402,4 +403,3 @@ export function getFarBlueprintGroup(groupId: string) {
 export function getFarBlueprintGroupForTopic(topicId: string) {
   return farBlueprintGroups.find((group) => group.topicIds.includes(topicId));
 }
-

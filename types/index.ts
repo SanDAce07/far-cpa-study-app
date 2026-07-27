@@ -7,7 +7,9 @@ export type FarSkillLevel =
   | "Application"
   | "Analysis";
 
-export type QuestionSource = "curated-bank" | "calculation-lab";
+export type QuestionSource = "curated-bank" | "calculation-lab" | "cpa-scenario";
+
+export type QuestionQualityTier = "cpa-level" | "foundation" | "calculation-lab";
 
 export interface ContentArea {
   id: AreaId;
@@ -67,6 +69,7 @@ export interface Question {
   skillLevel: FarSkillLevel;
   blueprintGroupId: string;
   source: QuestionSource;
+  qualityTier: QuestionQualityTier;
 }
 
 export interface QuestionAttempt {
