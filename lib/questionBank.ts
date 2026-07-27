@@ -40,17 +40,18 @@ export function getNextQuestion(filters: QuestionFilters = {}): Question | null 
     return null;
   }
 
-  const unanswered = pool.find(
+  const prioritizedPool = prioritizeQuestionPool(pool);
+  const unanswered = prioritizedPool.find(
     (question) => !filters.progress?.questionAttempts[question.id],
   );
   if (unanswered) {
     return unanswered;
   }
 
-  const missed = pool.find(
+  const missed = prioritizedPool.find(
     (question) => filters.progress?.questionAttempts[question.id]?.lastCorrect === false,
   );
-  return missed ?? pool[0];
+  return missed ?? prioritizedPool[0];
 }
 
 function shuffled<T>(items: T[]) {
@@ -61,6 +62,13 @@ function shuffled<T>(items: T[]) {
   }
 
   return copy;
+}
+
+function prioritizeQuestionPool(pool: Question[]) {
+  return [
+    ...shuffled(pool.filter((question) => question.qualityTier === "cpa-level")),
+    ...shuffled(pool.filter((question) => question.qualityTier !== "cpa-level")),
+  ];
 }
 
 function buildAreaSlots(count: number) {
@@ -137,7 +145,7 @@ function pickQuestions(
   picked: Question[],
   usedQuestionIds: Set<string>,
 ) {
-  shuffled(pool).forEach((question) => {
+  prioritizeQuestionPool(pool).forEach((question) => {
     if (picked.length >= quota || usedQuestionIds.has(question.id)) {
       return;
     }
@@ -182,7 +190,7 @@ export function buildMcqSet(count: number) {
     });
 
     const topicQueues = areaTopics.map((topic) =>
-      shuffled(areaPool.filter((question) => question.topicId === topic.id)),
+      prioritizeQuestionPool(areaPool.filter((question) => question.topicId === topic.id)),
     );
 
     let cursor = 0;

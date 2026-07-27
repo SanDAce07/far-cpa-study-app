@@ -5,6 +5,18 @@ import type { Question } from "@/types";
 
 const letters = ["A", "B", "C", "D"];
 
+const qualityLabels: Record<Question["qualityTier"], string> = {
+  "cpa-level": "CPA-level",
+  foundation: "Foundation",
+  "calculation-lab": "Calc lab",
+};
+
+const qualityClasses: Record<Question["qualityTier"], string> = {
+  "cpa-level": "bg-green-50 text-success",
+  foundation: "bg-panel-muted text-slate-600",
+  "calculation-lab": "bg-amber-50 text-warning",
+};
+
 export function QuestionCard({
   question,
   selectedIndex,
@@ -22,6 +34,11 @@ export function QuestionCard({
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-sm bg-accent-soft px-2 py-1 text-xs font-semibold uppercase tracking-normal text-accent-strong">
           {question.difficulty}
+        </span>
+        <span
+          className={`rounded-sm px-2 py-1 text-xs font-semibold ${qualityClasses[question.qualityTier]}`}
+        >
+          {qualityLabels[question.qualityTier]}
         </span>
         <span className="text-xs font-semibold text-slate-500">
           Question {question.id.split("-").at(-1)}

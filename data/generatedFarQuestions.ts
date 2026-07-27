@@ -82,6 +82,7 @@ function makeQuestion(args: QuestionTemplateArgs): Question {
     skillLevel: skillFromDifficulty(args.difficulty),
     blueprintGroupId: getFarBlueprintGroupForTopic(args.topicId)?.id ?? "unmapped",
     source: "calculation-lab",
+    qualityTier: "calculation-lab",
   };
 }
 
@@ -680,5 +681,5 @@ const factories: QuestionFactory[] = [
 ];
 
 export const generatedFarQuestions: Question[] = factories.flatMap((factory) =>
-  Array.from({ length: 48 }, (_, index) => factory(index + 1)),
+  Array.from({ length: 16 }, (_, index) => factory(index + 1)),
 );

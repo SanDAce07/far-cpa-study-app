@@ -1,8 +1,16 @@
 import { getFarBlueprintGroupForTopic } from "@/data/farExamSpec";
+import { cpaLevelFarQuestions } from "@/data/cpaLevelFarQuestions";
 import { generatedFarQuestions } from "@/data/generatedFarQuestions";
 import rawQuestionBank from "@/data/far-question-bank.json";
 import { topics } from "@/data/topics";
-import type { AreaId, Difficulty, FarSkillLevel, Question, QuestionSource } from "@/types";
+import type {
+  AreaId,
+  Difficulty,
+  FarSkillLevel,
+  Question,
+  QuestionQualityTier,
+  QuestionSource,
+} from "@/types";
 
 interface RawQuestion {
   id: string;
@@ -16,6 +24,7 @@ interface RawQuestion {
   skillLevel?: FarSkillLevel;
   blueprintGroupId?: string;
   source?: QuestionSource;
+  qualityTier?: QuestionQualityTier;
 }
 
 const topicIdMap: Record<string, string> = {
@@ -85,12 +94,14 @@ function normalizeQuestion(question: RawQuestion): Question {
     blueprintGroupId:
       question.blueprintGroupId ?? getFarBlueprintGroupForTopic(topicId)?.id ?? "unmapped",
     source: question.source ?? "curated-bank",
+    qualityTier: question.qualityTier ?? "foundation",
   };
 }
 
 export const questions: Question[] = [
   ...(rawQuestionBank as RawQuestion[]).map(normalizeQuestion),
   ...generatedFarQuestions,
+  ...cpaLevelFarQuestions,
 ];
 
 export function getQuestionsByTopic(topicId: string) {
