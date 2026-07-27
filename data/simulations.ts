@@ -1,6 +1,7 @@
+import { generatedFarSimulations } from "@/data/generatedFarSimulations";
 import type { AreaId, TaskSimulation } from "@/types";
 
-export const simulations: TaskSimulation[] = [
+const curatedSimulations: TaskSimulation[] = [
   {
     id: "sim-fs-prep-classification",
     title: "Classified statements and comprehensive income",
@@ -1107,6 +1108,11 @@ export const simulations: TaskSimulation[] = [
       },
     ],
   },
+];
+
+export const simulations: TaskSimulation[] = [
+  ...curatedSimulations,
+  ...generatedFarSimulations,
 ];
 
 export function getSimulation(simulationId: string) {

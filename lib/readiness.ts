@@ -1,15 +1,20 @@
 import { blueprintTasks } from "@/data/blueprintTasks";
+import { FAR_PRIMARY_PREP_TARGETS } from "@/data/farExamSpec";
 import { formulaDrills } from "@/data/formulaDrills";
 import { questions } from "@/data/questions";
 import { simulations } from "@/data/simulations";
 import { topics } from "@/data/topics";
 import {
-  FULL_EXAM_SIMULATION_COUNT,
   READINESS_TARGET_DRILL_PERCENT,
   READINESS_TARGET_EXAM_PERCENT,
   READINESS_TARGET_MCQ_PERCENT,
   READINESS_TARGET_SIM_PERCENT,
 } from "@/lib/config";
+import {
+  getFarGroupDiagnostics,
+  getFarReadinessGates,
+  type FarReadinessGate,
+} from "@/lib/farDiagnostics";
 import { percent } from "@/lib/progress";
 import type { UserProgress } from "@/types";
 
@@ -25,7 +30,9 @@ export interface ReadinessSection {
 
 export interface ReadinessReport {
   score: number;
+  rawScore: number;
   sections: ReadinessSection[];
+  gates: FarReadinessGate[];
   reviewedTopicsPercent: number;
   mcqAccuracyPercent: number | null;
   mcqAttemptedPercent: number;
@@ -127,14 +134,28 @@ export function getReadinessReport(progress: UserProgress): ReadinessReport {
     ).length,
     blueprintTasks.length,
   );
+  const groupDiagnostics = getFarGroupDiagnostics(progress);
+  const officialGroupCoveragePercent = percent(
+    groupDiagnostics.filter((group) => group.status === "Exam-ready").length,
+    groupDiagnostics.length,
+  );
+  const gates = getFarReadinessGates(progress);
 
   const studySectionScore = reviewedTopicsPercent;
   const mcqSectionScore = capScore(
-    targetScore(mcqAttemptedPercent, 80) * 0.35 +
+    targetScore(
+      attemptedQuestionIds.length,
+      FAR_PRIMARY_PREP_TARGETS.uniqueMcqsAttemptedGate,
+    ) *
+      0.35 +
       targetScore(mcqAccuracyPercent ?? 0, READINESS_TARGET_MCQ_PERCENT) * 0.65,
   );
   const simulationSectionScore = capScore(
-    targetScore(simulationsCompleted, FULL_EXAM_SIMULATION_COUNT) * 0.4 +
+    targetScore(
+      simulationsCompleted,
+      FAR_PRIMARY_PREP_TARGETS.uniqueSimulationsAttemptedGate,
+    ) *
+      0.4 +
       targetScore(simulationAveragePercent ?? 0, READINESS_TARGET_SIM_PERCENT) * 0.6,
   );
   const drillSectionScore = capScore(
@@ -151,7 +172,7 @@ export function getReadinessReport(progress: UserProgress): ReadinessReport {
       id: "study",
       label: "Study coverage",
       score: studySectionScore,
-      target: "Review all 30 FAR topics",
+      target: `Review all ${topics.length} FAR topics`,
       detail: `${progress.reviewedTopics.length} of ${topics.length} topics marked reviewed`,
       actionHref: "/study",
       actionLabel: "Study topics",
@@ -160,7 +181,7 @@ export function getReadinessReport(progress: UserProgress): ReadinessReport {
       id: "mcq",
       label: "MCQ mastery",
       score: mcqSectionScore,
-      target: `${READINESS_TARGET_MCQ_PERCENT}% latest-answer accuracy after attempting most of the bank`,
+      target: `${READINESS_TARGET_MCQ_PERCENT}% latest-answer accuracy after ${FAR_PRIMARY_PREP_TARGETS.uniqueMcqsAttemptedGate} unique MCQs`,
       detail: `${attemptedQuestionIds.length} of ${questions.length} questions attempted, ${
         mcqAccuracyPercent ?? 0
       }% accuracy`,
@@ -171,7 +192,7 @@ export function getReadinessReport(progress: UserProgress): ReadinessReport {
       id: "simulations",
       label: "Task simulations",
       score: simulationSectionScore,
-      target: `${READINESS_TARGET_SIM_PERCENT}% average across at least ${FULL_EXAM_SIMULATION_COUNT} simulations`,
+      target: `${READINESS_TARGET_SIM_PERCENT}% average across at least ${FAR_PRIMARY_PREP_TARGETS.uniqueSimulationsAttemptedGate} unique simulations`,
       detail: `${simulationsCompleted} of ${simulations.length} simulations completed, ${
         simulationAveragePercent ?? 0
       }% average best score`,
@@ -202,16 +223,21 @@ export function getReadinessReport(progress: UserProgress): ReadinessReport {
       actionLabel: "Take full exam",
     },
   ];
+  const rawScore = capScore(
+    studySectionScore * 0.15 +
+      mcqSectionScore * 0.3 +
+      simulationSectionScore * 0.25 +
+      examSectionScore * 0.15 +
+      officialGroupCoveragePercent * 0.1 +
+      drillSectionScore * 0.05,
+  );
+  const allGatesPass = gates.every((gate) => gate.passed);
 
   return {
-    score: capScore(
-      studySectionScore * 0.2 +
-        mcqSectionScore * 0.3 +
-        simulationSectionScore * 0.25 +
-        drillSectionScore * 0.15 +
-        examSectionScore * 0.1,
-    ),
+    score: allGatesPass ? rawScore : Math.min(rawScore, 84),
+    rawScore,
     sections,
+    gates,
     reviewedTopicsPercent,
     mcqAccuracyPercent,
     mcqAttemptedPercent,
@@ -220,6 +246,6 @@ export function getReadinessReport(progress: UserProgress): ReadinessReport {
     drillAccuracyPercent,
     drillAttemptedPercent,
     bestFullExamPercent,
-    blueprintCoveragePercent,
+    blueprintCoveragePercent: officialGroupCoveragePercent || blueprintCoveragePercent,
   };
 }

@@ -58,6 +58,20 @@ export const topics: Topic[] = [
       "GASB fund types, measurement focus, basis of accounting, and government-wide versus fund financial statements.",
   },
   {
+    id: "special-purpose-frameworks",
+    areaId: "area-1",
+    name: "Special purpose frameworks",
+    summary:
+      "Cash, modified cash, income tax, regulatory, and contractual bases of accounting, including statement titles and cash-to-accrual conversion issues.",
+  },
+  {
+    id: "financial-statement-ratios-performance-metrics",
+    areaId: "area-1",
+    name: "Financial statement ratios and performance metrics",
+    summary:
+      "Profitability, liquidity, solvency, turnover, EBITDA, market metrics, and budget-to-actual variance interpretation from financial statement data.",
+  },
+  {
     id: "cash-and-cash-equivalents",
     areaId: "area-2",
     name: "Cash and cash equivalents",
@@ -100,11 +114,39 @@ export const topics: Topic[] = [
       "Recognition, amortization, useful life, impairment, and the difference between purchased and internally generated intangibles.",
   },
   {
+    id: "investments-fair-value",
+    areaId: "area-2",
+    name: "Investments in financial assets at fair value",
+    summary:
+      "Trading, available-for-sale, and other fair-value financial assets, including investment income, realized gains and losses, unrealized effects, and carrying amount.",
+  },
+  {
+    id: "investments-amortized-cost",
+    areaId: "area-2",
+    name: "Investments in financial assets at amortized cost",
+    summary:
+      "Held-to-maturity debt securities, effective-interest amortization, carrying amount, interest income, and credit-loss allowances.",
+  },
+  {
+    id: "equity-method-investments",
+    areaId: "area-2",
+    name: "Equity method investments",
+    summary:
+      "Significant influence indicators, income pickup, dividends, basis-difference amortization, and investment carrying amount rollforwards.",
+  },
+  {
     id: "payables-and-accrued-liabilities",
     areaId: "area-2",
     name: "Payables and accrued liabilities",
     summary:
       "Obligating events, accrual accounting, vendor payables, accrued expenses, payroll liabilities, and contingencies links.",
+  },
+  {
+    id: "asset-retirement-exit-obligations",
+    areaId: "area-2",
+    name: "Asset retirement obligations and exit liabilities",
+    summary:
+      "ARO initial measurement, accretion, asset depreciation, exit and disposal cost recognition, and liability timing from contractual or communicated obligations.",
   },
   {
     id: "long-term-debt",
@@ -122,10 +164,10 @@ export const topics: Topic[] = [
   },
   {
     id: "deferred-taxes-income-taxes",
-    areaId: "area-2",
+    areaId: "area-3",
     name: "Deferred taxes and income tax accounting",
     summary:
-      "Temporary differences, deferred tax assets and liabilities, valuation allowances, tax rates, and income tax expense.",
+      "Current and deferred tax provision, temporary and permanent differences, valuation allowances, uncertain tax positions, and income tax journal entries.",
   },
   {
     id: "accounting-changes-error-corrections",
@@ -147,6 +189,13 @@ export const topics: Topic[] = [
     name: "Revenue recognition under ASC 606",
     summary:
       "The five-step model, performance obligations, transaction price, allocation, and recognition over time versus point in time.",
+  },
+  {
+    id: "fair-value-measurements",
+    areaId: "area-3",
+    name: "Fair value measurements",
+    summary:
+      "Fair value hierarchy, market participant assumptions, highest and best use, principal market, unit of account, and market, income, or cost valuation approaches.",
   },
   {
     id: "lessee-accounting",

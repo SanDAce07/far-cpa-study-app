@@ -54,6 +54,7 @@ export function SimulationPlayerClient({
       <section className="rounded-md border border-border bg-panel p-5">
         <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
           FAR Simulation | {simulation.skillLevel}
+          {simulation.format ? ` | ${simulation.format}` : ""}
         </p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">
           {simulation.title}

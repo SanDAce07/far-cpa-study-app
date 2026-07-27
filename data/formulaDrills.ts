@@ -1,6 +1,7 @@
+import { generatedFormulaDrills } from "@/data/generatedFormulaDrills";
 import type { FormulaDrill } from "@/types";
 
-export const formulaDrills: FormulaDrill[] = [
+const baseFormulaDrills: FormulaDrill[] = [
   {
     id: "drill-gaap-hierarchy",
     topicId: "conceptual-framework-gaap-hierarchy",
@@ -423,6 +424,11 @@ export const formulaDrills: FormulaDrill[] = [
     explanation:
       "Derivative instruments are recognized on the balance sheet at fair value.",
   },
+];
+
+export const formulaDrills: FormulaDrill[] = [
+  ...baseFormulaDrills,
+  ...generatedFormulaDrills,
 ];
 
 export function getFormulaDrillsByTopic(topicId: string) {

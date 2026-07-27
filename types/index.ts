@@ -2,6 +2,13 @@ export type AreaId = "area-1" | "area-2" | "area-3";
 
 export type Difficulty = "easy" | "medium" | "hard";
 
+export type FarSkillLevel =
+  | "Remembering and Understanding"
+  | "Application"
+  | "Analysis";
+
+export type QuestionSource = "curated-bank" | "calculation-lab";
+
 export interface ContentArea {
   id: AreaId;
   title: string;
@@ -57,6 +64,9 @@ export interface Question {
   correctIndex: 0 | 1 | 2 | 3;
   rationale: string;
   difficulty: Difficulty;
+  skillLevel: FarSkillLevel;
+  blueprintGroupId: string;
+  source: QuestionSource;
 }
 
 export interface QuestionAttempt {
@@ -140,6 +150,8 @@ export interface TaskSimulation {
   topicIds: string[];
   estimatedMinutes: number;
   skillLevel: "Application" | "Analysis";
+  format?: "TBS" | "DRS" | "Spreadsheet" | "JE grid";
+  blueprintGroupId?: string;
   scenario: string;
   exhibits: SimulationExhibit[];
   tasks: SimulationTask[];
@@ -162,7 +174,7 @@ export interface BlueprintTask {
   id: string;
   areaId: AreaId;
   topicId: string;
-  skillLevel: "Remembering and Understanding" | "Application" | "Analysis";
+  skillLevel: FarSkillLevel;
   task: string;
 }
 
