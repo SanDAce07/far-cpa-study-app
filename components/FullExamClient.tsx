@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/PageHeader";
 import { useProgress } from "@/components/ProgressProvider";
 import { areas, getArea } from "@/data/areas";
 import { FAR_CONTENT_AREAS, FAR_EXAM_FORMAT } from "@/data/farExamSpec";
@@ -286,7 +287,7 @@ export function FullExamClient() {
   }, [finishExam, status]);
 
   function startExam() {
-    setExamQuestions(buildMcqSet(FULL_EXAM_MCQ_COUNT));
+    setExamQuestions(buildMcqSet(FULL_EXAM_MCQ_COUNT, { qualityTier: "cpa-level" }));
     setExamSimulations(buildSimulationSet().slice(0, FULL_EXAM_SIMULATION_COUNT));
     setMcqAnswers({});
     setSimulationAnswers({});
@@ -312,31 +313,27 @@ export function FullExamClient() {
   if (status === "idle") {
     return (
       <div className="space-y-6">
-        <section className="rounded-md border border-border bg-panel p-5">
-          <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-            Full Exam Rehearsal
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold text-foreground">
-            4-hour FAR practice set
-          </h1>
-          <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-            This combines {FULL_EXAM_MCQ_COUNT} blueprint-weighted MCQs with{" "}
-            {FULL_EXAM_SIMULATION_COUNT} task-based simulations. Scoring is a
-            local raw-score proxy with MCQs and simulations weighted equally.
-          </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <Metric label="MCQs" value={FULL_EXAM_MCQ_COUNT.toString()} />
+        <PageHeader
+          eyebrow="Full exam rehearsal"
+          title="4-hour FAR practice set"
+          description={`This combines ${FULL_EXAM_MCQ_COUNT} CPA-level, blueprint-weighted MCQs with ${FULL_EXAM_SIMULATION_COUNT} task-based simulations.`}
+          stats={
+            <div className="grid gap-3 sm:grid-cols-3">
+            <Metric label="CPA-level MCQs" value={FULL_EXAM_MCQ_COUNT.toString()} />
             <Metric label="Simulations" value={FULL_EXAM_SIMULATION_COUNT.toString()} />
             <Metric label="Time" value={`${FULL_EXAM_MINUTES} min`} />
-          </div>
-          <button
-            type="button"
-            onClick={startExam}
-            className="mt-5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
-          >
-            Start full exam
-          </button>
-        </section>
+            </div>
+          }
+          actions={
+            <button
+              type="button"
+              onClick={startExam}
+              className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
+            >
+              Start full exam
+            </button>
+          }
+        />
       </div>
     );
   }
@@ -354,19 +351,12 @@ export function FullExamClient() {
 
     return (
       <div className="space-y-6">
-        <section className="rounded-md border border-border bg-panel p-5">
-          <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-            Full exam result
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold text-foreground">
-            {result.scorePercent}% raw-score proxy
-          </h1>
-          <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-            MCQs and simulations are weighted 50/50 in this local practice
-            score. The official CPA Exam reports scaled scores, so use this as a
-            readiness signal rather than a pass guarantee.
-          </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-4">
+        <PageHeader
+          eyebrow="Full exam result"
+          title={`${result.scorePercent}% raw-score proxy`}
+          description="MCQs and simulations are weighted 50/50 in this local practice score."
+          stats={
+            <div className="grid gap-3 sm:grid-cols-4">
             <Metric
               label="MCQ score"
               value={`${result.mcqScorePercent}%`}
@@ -382,8 +372,20 @@ export function FullExamClient() {
               label="Target"
               value={result.scorePercent >= 80 ? "Met" : "Keep building"}
             />
-          </div>
-          <div className="mt-5 flex flex-wrap gap-2">
+            </div>
+          }
+          actions={
+            <button
+              type="button"
+              onClick={startExam}
+              className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
+            >
+              Start another exam
+            </button>
+          }
+        />
+        <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
+          <div className="flex flex-wrap gap-2">
             {areas.map((area) => (
               <span
                 key={area.id}
@@ -393,19 +395,12 @@ export function FullExamClient() {
               </span>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={startExam}
-            className="mt-5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
-          >
-            Start another full exam
-          </button>
         </section>
 
-        <section className="rounded-md border border-border bg-panel p-5">
+        <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground">Review List</h2>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-md border border-border bg-white p-4">
+            <div className="rounded-md border border-border bg-white p-4 shadow-sm">
               <h3 className="text-base font-semibold text-foreground">
                 Missed MCQs
               </h3>
@@ -439,7 +434,7 @@ export function FullExamClient() {
                 </div>
               )}
             </div>
-            <div className="rounded-md border border-border bg-white p-4">
+            <div className="rounded-md border border-border bg-white p-4 shadow-sm">
               <h3 className="text-base font-semibold text-foreground">
                 Missed simulation tasks
               </h3>
@@ -476,7 +471,7 @@ export function FullExamClient() {
 
   return (
     <div className="space-y-6">
-      <section className="sticky top-0 z-10 rounded-md border border-border bg-panel p-5 shadow-sm">
+      <section className="sticky top-24 z-10 rounded-md border border-border bg-panel p-5 shadow-sm lg:top-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
@@ -507,7 +502,7 @@ export function FullExamClient() {
       {mcqTestlets.map((testlet) => (
         <section
           key={testlet.label}
-          className="rounded-md border border-border bg-panel p-5"
+          className="rounded-md border border-border bg-panel p-5 shadow-sm"
         >
           <h2 className="text-xl font-semibold text-foreground">
             {testlet.label}
@@ -516,7 +511,7 @@ export function FullExamClient() {
             {testlet.questions.map((question, questionIndex) => (
               <article
                 key={question.id}
-                className="rounded-md border border-border bg-white p-4"
+                className="rounded-md border border-border bg-white p-4 shadow-sm"
               >
                 <p className="text-sm font-semibold text-slate-500">
                   Question {testlet.offset + questionIndex + 1} |{" "}
@@ -560,7 +555,7 @@ export function FullExamClient() {
       {simulationTestlets.map((testlet) => (
         <section
           key={testlet.label}
-          className="rounded-md border border-border bg-panel p-5"
+          className="rounded-md border border-border bg-panel p-5 shadow-sm"
         >
           <h2 className="text-xl font-semibold text-foreground">
             {testlet.label}
@@ -569,7 +564,7 @@ export function FullExamClient() {
             {testlet.simulations.map((simulation, simulationIndex) => (
               <article
                 key={simulation.id}
-                className="rounded-md border border-border bg-white p-4"
+                className="rounded-md border border-border bg-white p-4 shadow-sm"
               >
                 <p className="text-sm font-semibold text-accent-strong">
                   Simulation {testlet.offset + simulationIndex + 1} |{" "}
@@ -583,7 +578,7 @@ export function FullExamClient() {
                   {simulation.exhibits.map((exhibit) => (
                     <div
                       key={exhibit.title}
-                      className="rounded-md border border-border bg-panel-muted p-3"
+                      className="rounded-md border border-border bg-panel-muted p-3 shadow-sm"
                     >
                       <h3 className="text-sm font-semibold text-foreground">
                         {exhibit.title}
@@ -615,7 +610,7 @@ export function FullExamClient() {
                               event.target.value,
                             )
                           }
-                          className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground"
+                          className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm text-foreground shadow-sm"
                         >
                           <option value="">Select an answer</option>
                           {task.choices?.map((choice) => (
@@ -635,7 +630,7 @@ export function FullExamClient() {
                             )
                           }
                           inputMode={task.type === "number" ? "decimal" : "text"}
-                          className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground"
+                          className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm text-foreground shadow-sm"
                           placeholder="Enter answer"
                         />
                       )}
@@ -648,11 +643,11 @@ export function FullExamClient() {
         </section>
       ))}
 
-      <section className="rounded-md border border-border bg-panel p-5">
+      <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
         <div className="flex flex-wrap justify-between gap-3">
           <Link
             href="/"
-            className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+            className="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
           >
             Leave exam
           </Link>
@@ -679,7 +674,7 @@ function Metric({
   helper?: string;
 }) {
   return (
-    <div className="rounded-md border border-border bg-panel-muted p-3">
+    <div className="rounded-md border border-border bg-panel-muted p-3 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-normal text-slate-500">
         {label}
       </p>

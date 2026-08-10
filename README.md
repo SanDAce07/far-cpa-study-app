@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FAR Study Desk
 
-## Getting Started
+FAR Study Desk is a browser-based CPA FAR study workspace. It combines
+blueprint-aligned study guides, the uploaded F1-F6 course-note summaries, MCQ
+practice, task-based simulations, formula drills, timed testlets, full exam
+rehearsal, and local progress tracking.
 
-First, run the development server:
+## What Is Included
+
+- Study library organized by FAR content area and topic
+- F1-F6 course guide modules mapped back to blueprint topics
+- CPA-style MCQs with instant rationales and review links
+- Task-based simulations with exhibits, grading, and saved attempts
+- Formula drills for rules, thresholds, calculations, and entries
+- Mini testlet and full FAR rehearsal modes
+- Progress dashboard with readiness, weak-area, simulation, drill, and exam signals
+
+Progress is stored in the browser with `localStorage`; there is no account,
+backend database, or external tracking.
+
+## Development
+
+Install dependencies once:
+
+```bash
+npm install
+```
+
+Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run quality checks:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+```
 
-## Learn More
+## Project Map
 
-To learn more about Next.js, take a look at the following resources:
+- `app/` contains Next.js App Router routes and metadata files.
+- `components/` contains client UI flows for practice, exams, progress, and simulations.
+- `data/` contains FAR topics, guides, questions, simulations, drills, and blueprint metadata.
+- `lib/` contains grading, readiness, progress, storage, and question-selection logic.
+- `types/` contains shared TypeScript models.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This app is a study aid, not official CPA Exam scoring software. The full exam
+mode reports a local raw-score proxy so you can track readiness over time.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Build the app before deployment:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build
+```
+
+The app is a standard Next.js App Router project and can be hosted anywhere
+that supports `next build` and `next start`.

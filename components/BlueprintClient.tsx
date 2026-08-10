@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/PageHeader";
 import { useProgress } from "@/components/ProgressProvider";
 import { areas, getArea } from "@/data/areas";
 import { getBlueprintTasksByTopic } from "@/data/blueprintTasks";
@@ -43,6 +44,7 @@ function isTaskCovered(task: BlueprintTask, progress: UserProgress) {
 export function BlueprintClient() {
   const { progress } = useProgress();
   const [areaFilter, setAreaFilter] = useState<AreaId | "all">("all");
+  const [view, setView] = useState<"groups" | "topics">("groups");
   const visibleTopics = useMemo(
     () => (areaFilter === "all" ? topics : getTopicsByArea(areaFilter)),
     [areaFilter],
@@ -61,35 +63,29 @@ export function BlueprintClient() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-md border border-border bg-panel p-5">
-        <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-          Blueprint Tracker
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">
-          FAR coverage by skill level
-        </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-          This tracker treats each topic as three exam skills: remember the rule,
-          apply it in calculations or MCQs, and analyze it in simulation-style
-          cases. Use it as a practical coverage map, not an official AICPA score.
-        </p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <PageHeader
+        eyebrow="Blueprint"
+        title="FAR coverage by skill level"
+        description="Track coverage across rule knowledge, application, and simulation-style analysis."
+        stats={
+          <div className="grid gap-3 sm:grid-cols-3">
           <Metric
             label="Overall coverage"
             value={`${percent(overallCovered.length, overallTasks.length)}%`}
           />
           <Metric label="Official groups" value={groupDiagnostics.length.toString()} />
           <Metric label="MCQs" value={bankSnapshot.questionCount.toString()} />
-        </div>
-      </section>
+          </div>
+        }
+      />
 
-      <section className="grid gap-3 rounded-md border border-border bg-panel p-4 md:grid-cols-[1fr_auto] md:items-end">
+      <section className="grid gap-3 rounded-md border border-border bg-panel p-4 shadow-sm lg:grid-cols-[1fr_auto_auto] lg:items-end">
         <label className="space-y-2 text-sm font-semibold text-slate-700">
           FAR area
           <select
             value={areaFilter}
             onChange={(event) => setAreaFilter(event.target.value as AreaId | "all")}
-            className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm font-normal text-foreground"
+            className="w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm font-normal text-foreground shadow-sm"
           >
             <option value="all">All areas</option>
             {areas.map((area) => (
@@ -102,65 +98,98 @@ export function BlueprintClient() {
         <div className="rounded-md bg-panel-muted px-3 py-2 text-sm font-semibold text-slate-700">
           {percent(coveredTasks.length, visibleTasks.length)}% visible coverage
         </div>
+        <div className="flex rounded-md border border-border bg-white p-1">
+          <button
+            type="button"
+            onClick={() => setView("groups")}
+            className={`rounded-sm px-3 py-1.5 text-sm font-semibold transition focus-visible:outline-2 ${
+              view === "groups"
+                ? "bg-accent text-white"
+                : "text-slate-600 hover:bg-panel-muted"
+            }`}
+          >
+            Groups
+          </button>
+          <button
+            type="button"
+            onClick={() => setView("topics")}
+            className={`rounded-sm px-3 py-1.5 text-sm font-semibold transition focus-visible:outline-2 ${
+              view === "topics"
+                ? "bg-accent text-white"
+                : "text-slate-600 hover:bg-panel-muted"
+            }`}
+          >
+            Topics
+          </button>
+        </div>
       </section>
 
-      <section className="grid gap-4">
-        {visibleGroups.map((group) => (
-          <article key={group.groupId} className="rounded-md border border-border bg-panel p-5">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div>
-                <p className="text-sm font-semibold text-accent-strong">
-                  {group.code} | {group.priority}
-                </p>
-                <h2 className="mt-2 text-xl font-semibold text-foreground">
-                  {group.title}
-                </h2>
-                <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">
-                  {group.officialScope}
-                </p>
+      {view === "groups" ? (
+        <section className="grid gap-4">
+          {visibleGroups.map((group) => (
+            <article
+              key={group.groupId}
+              className="rounded-md border border-border bg-panel p-5 shadow-sm"
+            >
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-accent-strong">
+                    {group.code} | {group.priority}
+                  </p>
+                  <h2 className="mt-2 text-xl font-semibold text-foreground">
+                    {group.title}
+                  </h2>
+                  <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">
+                    {group.officialScope}
+                  </p>
+                </div>
+                <span
+                  className={`w-fit rounded-sm px-3 py-2 text-sm font-semibold ${
+                    group.status === "Exam-ready"
+                      ? "bg-green-50 text-success"
+                      : group.status === "Critical"
+                        ? "bg-rose-50 text-danger"
+                        : "bg-amber-50 text-warning"
+                  }`}
+                >
+                  {group.status}
+                </span>
               </div>
-              <span
-                className={`w-fit rounded-sm px-3 py-2 text-sm font-semibold ${
-                  group.status === "Exam-ready"
-                    ? "bg-green-50 text-success"
-                    : group.status === "Critical"
-                      ? "bg-rose-50 text-danger"
-                      : "bg-amber-50 text-warning"
-                }`}
-              >
-                {group.status}
-              </span>
-            </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-4">
-              <Metric
-                label="MCQs"
-                value={`${group.questionCount}/${group.targetMcqs}`}
-              />
-              <Metric
-                label="TBS/DRS"
-                value={`${group.simulationCount}/${group.targetTbs}`}
-              />
-              <Metric
-                label="Studied"
-                value={`${group.studiedTopicCount}/${group.totalTopicCount}`}
-              />
-              <Metric
-                label="Accuracy"
-                value={group.accuracyPercent === null ? "-" : `${group.accuracyPercent}%`}
-              />
-            </div>
-          </article>
-        ))}
-      </section>
+              <div className="mt-5 grid gap-3 sm:grid-cols-4">
+                <Metric
+                  label="MCQs"
+                  value={`${group.questionCount}/${group.targetMcqs}`}
+                />
+                <Metric
+                  label="TBS/DRS"
+                  value={`${group.simulationCount}/${group.targetTbs}`}
+                />
+                <Metric
+                  label="Studied"
+                  value={`${group.studiedTopicCount}/${group.totalTopicCount}`}
+                />
+                <Metric
+                  label="Accuracy"
+                  value={group.accuracyPercent === null ? "-" : `${group.accuracyPercent}%`}
+                />
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : null}
 
-      <section className="grid gap-4">
+      {view === "topics" ? (
+        <section className="grid gap-4">
         {visibleTopics.map((topic) => {
           const area = getArea(topic.areaId);
           const tasks = getBlueprintTasksByTopic(topic.id);
           const topicCovered = tasks.filter((task) => isTaskCovered(task, progress));
 
           return (
-            <article key={topic.id} className="rounded-md border border-border bg-panel p-5">
+            <article
+              key={topic.id}
+              className="rounded-md border border-border bg-panel p-5 shadow-sm"
+            >
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <p className="text-sm font-semibold text-accent-strong">
@@ -177,53 +206,58 @@ export function BlueprintClient() {
                   {topicCovered.length}/{tasks.length} covered
                 </div>
               </div>
-              <div className="mt-5 grid gap-3">
-                {tasks.map((task) => {
-                  const covered = isTaskCovered(task, progress);
-                  return (
-                    <div
-                      key={task.id}
-                      className="grid gap-2 rounded-md border border-border bg-white p-4 md:grid-cols-[180px_1fr_auto] md:items-center"
-                    >
-                      <span className="text-sm font-semibold text-slate-700">
-                        {task.skillLevel}
-                      </span>
-                      <p className="text-sm leading-6 text-slate-600">{task.task}</p>
-                      <span
-                        className={`w-fit rounded-sm px-2 py-1 text-xs font-semibold ${
-                          covered
-                            ? "bg-green-50 text-success"
-                            : "bg-amber-50 text-warning"
-                        }`}
+              <details className="mt-5">
+                <summary className="cursor-pointer text-sm font-semibold text-accent-strong">
+                  Blueprint tasks
+                </summary>
+                <div className="mt-3 grid gap-3">
+                  {tasks.map((task) => {
+                    const covered = isTaskCovered(task, progress);
+                    return (
+                      <div
+                        key={task.id}
+                        className="grid gap-2 rounded-md border border-border bg-white p-4 shadow-sm md:grid-cols-[180px_1fr_auto] md:items-center"
                       >
-                        {covered ? "Covered" : "Open"}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+                        <span className="text-sm font-semibold text-slate-700">
+                          {task.skillLevel}
+                        </span>
+                        <p className="text-sm leading-6 text-slate-600">{task.task}</p>
+                        <span
+                          className={`w-fit rounded-sm px-2 py-1 text-xs font-semibold ${
+                            covered
+                              ? "bg-green-50 text-success"
+                              : "bg-amber-50 text-warning"
+                          }`}
+                        >
+                          {covered ? "Covered" : "Open"}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Link
                   href={`/study/${topic.areaId}/${topic.id}`}
-                  className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                  className="rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
                 >
                   Study
                 </Link>
                 <Link
                   href={`/practice/${topic.id}`}
-                  className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                  className="rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
                 >
                   Practice
                 </Link>
                 <Link
                   href="/simulations"
-                  className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                  className="rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
                 >
                   Simulations
                 </Link>
                 <Link
                   href="/drills"
-                  className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                  className="rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
                 >
                   Drills
                 </Link>
@@ -232,13 +266,14 @@ export function BlueprintClient() {
           );
         })}
       </section>
+      ) : null}
     </div>
   );
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-border bg-panel-muted p-3">
+    <div className="rounded-md border border-border bg-panel-muted p-3 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-normal text-slate-500">
         {label}
       </p>

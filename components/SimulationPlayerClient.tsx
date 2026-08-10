@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/PageHeader";
 import { useProgress } from "@/components/ProgressProvider";
 import { getTopic } from "@/data/topics";
 import { gradeSimulation } from "@/lib/grading";
@@ -51,40 +52,35 @@ export function SimulationPlayerClient({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-md border border-border bg-panel p-5">
-        <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-          FAR Simulation | {simulation.skillLevel}
-          {simulation.format ? ` | ${simulation.format}` : ""}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">
-          {simulation.title}
-        </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-          {simulation.scenario}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <span className="rounded-sm bg-panel-muted px-3 py-2 text-sm font-semibold text-slate-700">
-            {simulation.estimatedMinutes} minutes
-          </span>
-          <span className="rounded-sm bg-panel-muted px-3 py-2 text-sm font-semibold text-slate-700">
-            {answeredCount}/{simulation.tasks.length} tasks answered
-          </span>
-          {primaryTopic ? (
-            <Link
-              href={`/study/${primaryTopic.areaId}/${primaryTopic.id}`}
-              className="rounded-sm border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
-            >
-              Review study guide
-            </Link>
-          ) : null}
-        </div>
-      </section>
+      <PageHeader
+        eyebrow={`FAR simulation | ${simulation.skillLevel}${simulation.format ? ` | ${simulation.format}` : ""}`}
+        title={simulation.title}
+        description={simulation.scenario}
+        stats={
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-sm bg-panel-muted px-3 py-2 text-sm font-semibold text-slate-700">
+              {simulation.estimatedMinutes} minutes
+            </span>
+            <span className="rounded-sm bg-panel-muted px-3 py-2 text-sm font-semibold text-slate-700">
+              {answeredCount}/{simulation.tasks.length} tasks answered
+            </span>
+            {primaryTopic ? (
+              <Link
+                href={`/study/${primaryTopic.areaId}/${primaryTopic.id}`}
+                className="rounded-sm border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+              >
+                Review guide
+              </Link>
+            ) : null}
+          </div>
+        }
+      />
 
       <section className="grid gap-4 lg:grid-cols-2">
         {simulation.exhibits.map((exhibit) => (
           <article
             key={exhibit.title}
-            className="rounded-md border border-border bg-panel p-5"
+            className="rounded-md border border-border bg-panel p-5 shadow-sm"
           >
             <h2 className="text-lg font-semibold text-foreground">
               {exhibit.title}
@@ -100,7 +96,7 @@ export function SimulationPlayerClient({
         ))}
       </section>
 
-      <section className="rounded-md border border-border bg-panel p-5">
+      <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
         <h2 className="text-xl font-semibold text-foreground">Tasks</h2>
         <div className="mt-5 grid gap-4">
           {simulation.tasks.map((task, index) => {
@@ -111,7 +107,7 @@ export function SimulationPlayerClient({
             return (
               <article
                 key={task.id}
-                className="rounded-md border border-border bg-white p-4"
+                className="rounded-md border border-border bg-white p-4 shadow-sm"
               >
                 <label className="block text-sm font-semibold leading-6 text-foreground">
                   <span className="text-slate-500">Task {index + 1}. </span>
@@ -122,7 +118,7 @@ export function SimulationPlayerClient({
                     value={answers[task.id] ?? ""}
                     disabled={result !== null}
                     onChange={(event) => setAnswer(task.id, event.target.value)}
-                    className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground disabled:bg-panel-muted"
+                    className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm text-foreground shadow-sm disabled:bg-panel-muted"
                   >
                     <option value="">Select an answer</option>
                     {task.choices?.map((choice) => (
@@ -137,7 +133,7 @@ export function SimulationPlayerClient({
                     disabled={result !== null}
                     onChange={(event) => setAnswer(task.id, event.target.value)}
                     inputMode={task.type === "number" ? "decimal" : "text"}
-                    className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground disabled:bg-panel-muted"
+                    className="mt-3 w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm text-foreground shadow-sm disabled:bg-panel-muted"
                     placeholder={
                       task.type === "number"
                         ? "Enter amount, no commas required"
@@ -168,7 +164,7 @@ export function SimulationPlayerClient({
         <div className="mt-5 flex flex-wrap justify-between gap-3">
           <Link
             href="/simulations"
-            className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+            className="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
           >
             Back to simulations
           </Link>
@@ -177,7 +173,7 @@ export function SimulationPlayerClient({
               <button
                 type="button"
                 onClick={resetSimulation}
-                className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                className="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
               >
                 Try again
               </button>
@@ -195,7 +191,7 @@ export function SimulationPlayerClient({
       </section>
 
       {result ? (
-        <section className="rounded-md border border-border bg-panel p-5">
+        <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
           <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
             Simulation result
           </p>

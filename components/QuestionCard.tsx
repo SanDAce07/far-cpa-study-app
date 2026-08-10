@@ -12,9 +12,9 @@ const qualityLabels: Record<Question["qualityTier"], string> = {
 };
 
 const qualityClasses: Record<Question["qualityTier"], string> = {
-  "cpa-level": "bg-green-50 text-success",
+  "cpa-level": "border border-success/15 bg-green-50 text-success",
   foundation: "bg-panel-muted text-slate-600",
-  "calculation-lab": "bg-amber-50 text-warning",
+  "calculation-lab": "border border-warning/15 bg-amber-50 text-warning",
 };
 
 export function QuestionCard({
@@ -30,9 +30,9 @@ export function QuestionCard({
   const blueprintGroup = getFarBlueprintGroup(question.blueprintGroupId);
 
   return (
-    <section className="rounded-md border border-border bg-panel p-5">
+    <section className="rounded-md border border-border bg-panel p-5 shadow-[var(--shadow-card)] sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-sm bg-accent-soft px-2 py-1 text-xs font-semibold uppercase tracking-normal text-accent-strong">
+        <span className="rounded-sm border border-accent/10 bg-accent-soft px-2 py-1 text-xs font-semibold uppercase tracking-normal text-accent-strong">
           {question.difficulty}
         </span>
         <span
@@ -40,7 +40,7 @@ export function QuestionCard({
         >
           {qualityLabels[question.qualityTier]}
         </span>
-        <span className="text-xs font-semibold text-slate-500">
+        <span className="rounded-sm bg-panel-muted px-2 py-1 text-xs font-semibold text-slate-600">
           Question {question.id.split("-").at(-1)}
         </span>
         <span className="rounded-sm bg-panel-muted px-2 py-1 text-xs font-semibold text-slate-600">
@@ -52,7 +52,7 @@ export function QuestionCard({
           </span>
         ) : null}
       </div>
-      <h2 className="mt-4 text-xl font-semibold leading-8 text-foreground">
+      <h2 className="mt-5 text-xl font-semibold leading-8 text-foreground">
         {question.stem}
       </h2>
       <div className="mt-5 grid gap-3">
@@ -66,15 +66,15 @@ export function QuestionCard({
               type="button"
               disabled={answered}
               onClick={() => onSelect(index)}
-              className={`flex min-h-14 w-full items-start gap-3 rounded-md border px-4 py-3 text-left text-sm leading-6 transition focus-visible:outline-2 ${
+              className={`flex min-h-16 w-full items-start gap-3 rounded-md border px-4 py-3 text-left text-sm leading-6 shadow-sm transition focus-visible:outline-2 ${
                 isCorrect
-                  ? "border-success bg-green-50 text-green-900"
+                  ? "border-success bg-green-50 text-green-900 shadow-none"
                   : isWrongSelection
-                    ? "border-danger bg-rose-50 text-rose-900"
-                    : "border-border bg-white text-slate-700 hover:border-accent hover:bg-accent-soft"
+                    ? "border-danger bg-rose-50 text-rose-900 shadow-none"
+                    : "border-border bg-white text-slate-700 hover:-translate-y-0.5 hover:border-accent hover:bg-accent-soft hover:text-accent-strong hover:shadow-[var(--shadow-card)]"
               } ${answered ? "cursor-default" : "cursor-pointer"}`}
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-current text-xs font-bold">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-current bg-white/70 text-xs font-bold">
                 {letters[index]}
               </span>
               <span>{choice}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/PageHeader";
 import { useProgress } from "@/components/ProgressProvider";
 import { areas } from "@/data/areas";
 import { formulaDrills } from "@/data/formulaDrills";
@@ -62,32 +63,26 @@ export function FormulaDrillsClient() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-md border border-border bg-panel p-5">
-        <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-          Formula and Rule Drills
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">
-          Turn FAR rules into fast recall
-        </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-          These drills cover formulas, recognition thresholds, classification
-          rules, and measurement patterns that you should be able to recall
-          without hunting through notes.
-        </p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <PageHeader
+        eyebrow="Formula drills"
+        title="Turn FAR rules into fast recall"
+        description="Practice formulas, thresholds, classifications, and measurement patterns."
+        stats={
+          <div className="grid gap-3 sm:grid-cols-3">
           <Metric label="Attempted" value={`${attemptedCount}/${formulaDrills.length}`} />
           <Metric label="Latest accuracy" value={accuracy === null ? "-" : `${accuracy}%`} />
           <Metric label="Target" value="85%" />
-        </div>
-      </section>
+          </div>
+        }
+      />
 
-      <section className="grid gap-3 rounded-md border border-border bg-panel p-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+      <section className="grid gap-3 rounded-md border border-border bg-panel p-4 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end">
         <label className="space-y-2 text-sm font-semibold text-slate-700">
           FAR area
           <select
             value={areaId}
             onChange={(event) => changeArea(event.target.value as AreaId | "all")}
-            className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm font-normal text-foreground"
+            className="w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm font-normal text-foreground shadow-sm"
           >
             <option value="all">All areas</option>
             {areas.map((area) => (
@@ -102,7 +97,7 @@ export function FormulaDrillsClient() {
           <select
             value={topicId}
             onChange={(event) => setTopicId(event.target.value)}
-            className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm font-normal text-foreground"
+            className="w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm font-normal text-foreground shadow-sm"
           >
             <option value="all">All topics</option>
             {availableTopics.map((topic) => (
@@ -124,81 +119,88 @@ export function FormulaDrillsClient() {
           const attempt = progress.formulaDrillAttempts[drill.id];
 
           return (
-            <article key={drill.id} className="rounded-md border border-border bg-panel p-5">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-accent-strong">
-                    {topic?.name}
-                  </p>
-                  <h2 className="mt-2 text-xl font-semibold text-foreground">
-                    {drill.title}
-                  </h2>
+            <details
+              key={drill.id}
+              className="rounded-md border border-border bg-panel p-5 shadow-sm transition hover:border-accent/40 hover:shadow-[var(--shadow-soft)]"
+            >
+              <summary className="cursor-pointer">
+                <span className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <span className="block">
+                    <span className="block text-sm font-semibold text-accent-strong">
+                      {topic?.name}
+                    </span>
+                    <span className="mt-2 block text-xl font-semibold text-foreground">
+                      {drill.title}
+                    </span>
+                    <span className="mt-2 block text-sm leading-6 text-slate-600">
+                      {drill.prompt}
+                    </span>
+                  </span>
+                  {attempt ? (
+                    <span
+                      className={`w-fit rounded-sm px-2 py-1 text-xs font-semibold ${
+                        attempt.lastCorrect
+                          ? "bg-green-50 text-success"
+                          : "bg-amber-50 text-warning"
+                      }`}
+                    >
+                      {attempt.lastCorrect ? "Last correct" : "Needs another pass"}
+                    </span>
+                  ) : (
+                    <span className="w-fit rounded-sm bg-panel-muted px-2 py-1 text-xs font-semibold text-slate-500">
+                      New
+                    </span>
+                  )}
+                </span>
+              </summary>
+              <div className="mt-4 border-t border-border pt-4">
+                <p className="rounded-sm bg-panel-muted px-3 py-2 font-mono text-sm text-accent-strong">
+                  {drill.formula}
+                </p>
+                <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    value={answers[drill.id] ?? ""}
+                    onChange={(event) =>
+                      setAnswers((current) => ({
+                        ...current,
+                        [drill.id]: event.target.value,
+                      }))
+                    }
+                    className="min-w-0 flex-1 rounded-md border border-border bg-white px-3 py-2.5 text-sm text-foreground shadow-sm"
+                    placeholder="Enter answer"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => gradeDrill(drill.id)}
+                    className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
+                  >
+                    Check
+                  </button>
                 </div>
-                {attempt ? (
-                  <span
-                    className={`rounded-sm px-2 py-1 text-xs font-semibold ${
-                      attempt.lastCorrect
-                        ? "bg-green-50 text-success"
-                        : "bg-amber-50 text-warning"
+                {grade ? (
+                  <div
+                    className={`mt-4 rounded-md border p-4 text-sm leading-6 ${
+                      grade.correct
+                        ? "border-green-200 bg-green-50 text-emerald-900"
+                        : "border-amber-200 bg-amber-50 text-amber-950"
                     }`}
                   >
-                    {attempt.lastCorrect ? "Last correct" : "Needs another pass"}
-                  </span>
-                ) : (
-                  <span className="rounded-sm bg-panel-muted px-2 py-1 text-xs font-semibold text-slate-500">
-                    New
-                  </span>
-                )}
+                    <p className="font-semibold">
+                      {grade.correct ? "Correct" : `Expected answer: ${grade.expected}`}
+                    </p>
+                    <p className="mt-1">{drill.explanation}</p>
+                    {topic ? (
+                      <Link
+                        href={`/study/${topic.areaId}/${topic.id}`}
+                        className="mt-3 inline-flex rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                      >
+                        Review topic
+                      </Link>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
-              <p className="mt-4 text-sm leading-6 text-slate-700">
-                {drill.prompt}
-              </p>
-              <p className="mt-3 rounded-sm bg-panel-muted px-3 py-2 font-mono text-sm text-accent-strong">
-                {drill.formula}
-              </p>
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                <input
-                  value={answers[drill.id] ?? ""}
-                  onChange={(event) =>
-                    setAnswers((current) => ({
-                      ...current,
-                      [drill.id]: event.target.value,
-                    }))
-                  }
-                  className="min-w-0 flex-1 rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground"
-                  placeholder="Enter answer"
-                />
-                <button
-                  type="button"
-                  onClick={() => gradeDrill(drill.id)}
-                  className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
-                >
-                  Check
-                </button>
-              </div>
-              {grade ? (
-                <div
-                  className={`mt-4 rounded-md border p-4 text-sm leading-6 ${
-                    grade.correct
-                      ? "border-green-200 bg-green-50 text-emerald-900"
-                      : "border-amber-200 bg-amber-50 text-amber-950"
-                  }`}
-                >
-                  <p className="font-semibold">
-                    {grade.correct ? "Correct" : `Expected answer: ${grade.expected}`}
-                  </p>
-                  <p className="mt-1">{drill.explanation}</p>
-                  {topic ? (
-                    <Link
-                      href={`/study/${topic.areaId}/${topic.id}`}
-                      className="mt-3 inline-flex rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
-                    >
-                      Review topic
-                    </Link>
-                  ) : null}
-                </div>
-              ) : null}
-            </article>
+            </details>
           );
         })}
       </section>
@@ -208,7 +210,7 @@ export function FormulaDrillsClient() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-border bg-panel-muted p-3">
+    <div className="rounded-md border border-border bg-panel-muted p-3 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-normal text-slate-500">
         {label}
       </p>

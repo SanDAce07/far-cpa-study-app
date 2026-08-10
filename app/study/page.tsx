@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { areas } from "@/data/areas";
 import { courseGuides } from "@/data/courseGuides";
 import { getTopicsByArea } from "@/data/topics";
@@ -6,21 +7,12 @@ import Link from "next/link";
 export default function StudyPage() {
   return (
     <div className="space-y-6">
-      <section>
-        <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-          Study Guides
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">
-          FAR content areas
-        </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-          Each area follows the supplied AICPA FAR syllabus topics. Open an area
-          to work through its study guides, examples, and exam traps. Use the
-          F1-F6 guide when you want to study in the same order as your uploaded
-          course notes.
-        </p>
-      </section>
-      <section className="rounded-md border border-border bg-panel p-5">
+      <PageHeader
+        eyebrow="Study"
+        title="FAR content areas"
+        description="Open an area to review study guides, examples, and exam traps. Use the F1-F6 guide when you want the same order as your course notes."
+      />
+      <section className="rounded-md border border-border bg-panel p-5 shadow-[var(--shadow-card)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
@@ -37,7 +29,7 @@ export default function StudyPage() {
           </div>
           <Link
             href="/course-guide"
-            className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-strong focus-visible:outline-2"
           >
             Open F1-F6 guide
           </Link>
@@ -49,7 +41,7 @@ export default function StudyPage() {
           return (
             <article
               key={area.id}
-              className="rounded-md border border-border bg-panel p-5"
+              className="flex h-full flex-col rounded-md border border-border bg-panel p-5 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[var(--shadow-soft)]"
             >
               <p className="text-sm font-semibold text-accent-strong">
                 {area.weight}
@@ -65,7 +57,7 @@ export default function StudyPage() {
               </p>
               <Link
                 href={`/study/${area.id}`}
-                className="mt-5 inline-flex rounded-md bg-accent px-3 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
+                className="mt-auto inline-flex w-fit rounded-md bg-accent px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-strong focus-visible:outline-2"
               >
                 Open area
               </Link>
