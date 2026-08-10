@@ -3,11 +3,18 @@ import { FAR_CONTENT_AREAS, FAR_SKILL_TARGETS } from "@/data/farExamSpec";
 import { questions } from "@/data/questions";
 import { topics } from "@/data/topics";
 import { TEST_MODE_QUESTION_COUNT, USE_AI_GENERATION } from "@/lib/config";
-import type { AreaId, FarSkillLevel, Question, UserProgress } from "@/types";
+import type {
+  AreaId,
+  FarSkillLevel,
+  Question,
+  QuestionQualityTier,
+  UserProgress,
+} from "@/types";
 
 interface QuestionFilters {
   areaId?: AreaId;
   topicId?: string;
+  qualityTier?: QuestionQualityTier;
   excludeQuestionIds?: string[];
   progress?: UserProgress;
 }
@@ -19,6 +26,10 @@ export function getFilteredQuestions(filters: QuestionFilters = {}) {
     }
 
     if (filters.topicId && question.topicId !== filters.topicId) {
+      return false;
+    }
+
+    if (filters.qualityTier && question.qualityTier !== filters.qualityTier) {
       return false;
     }
 
@@ -155,7 +166,11 @@ function pickQuestions(
   });
 }
 
-export function buildMcqSet(count: number) {
+export function buildMcqSet(
+  count: number,
+  filters: Pick<QuestionFilters, "qualityTier"> = {},
+) {
+  const sourcePool = getFilteredQuestions(filters);
   const areaSlots = buildAreaSlots(count);
   const skillSlots = buildSkillSlots(count);
   const picked: Question[] = [];
@@ -165,9 +180,9 @@ export function buildMcqSet(count: number) {
     const areaTopics = topics.filter((topic) => topic.areaId === area.id);
     const quota = Math.min(
       areaSlots[area.id],
-      questions.filter((question) => question.areaId === area.id).length,
+      sourcePool.filter((question) => question.areaId === area.id).length,
     );
-    const areaPool = questions.filter((question) => question.areaId === area.id);
+    const areaPool = sourcePool.filter((question) => question.areaId === area.id);
     const areaSkillSlots = Object.entries(skillSlots).map(([skillLevel, skillQuota]) => ({
       skillLevel: skillLevel as FarSkillLevel,
       quota: Math.max(1, Math.round((quota * skillQuota) / count)),
@@ -208,12 +223,15 @@ export function buildMcqSet(count: number) {
   });
 
   if (picked.length < count) {
-    pickQuestions(questions, count, picked, usedQuestionIds);
+    pickQuestions(sourcePool, count, picked, usedQuestionIds);
   }
 
   return shuffled(picked).slice(0, count);
 }
 
-export function buildTestlet(count = TEST_MODE_QUESTION_COUNT) {
-  return buildMcqSet(count);
+export function buildTestlet(
+  count = TEST_MODE_QUESTION_COUNT,
+  filters: Pick<QuestionFilters, "qualityTier"> = {},
+) {
+  return buildMcqSet(count, filters);
 }

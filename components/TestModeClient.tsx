@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/PageHeader";
 import { useProgress } from "@/components/ProgressProvider";
 import { areas, getArea } from "@/data/areas";
 import { getTopic } from "@/data/topics";
@@ -115,7 +116,9 @@ export function TestModeClient() {
   }, [finishTest, status]);
 
   function startTest() {
-    setTestQuestions(buildTestlet(TEST_MODE_QUESTION_COUNT));
+    setTestQuestions(
+      buildTestlet(TEST_MODE_QUESTION_COUNT, { qualityTier: "cpa-level" }),
+    );
     setCurrentIndex(0);
     setAnswers({});
     setSecondsRemaining(TEST_MODE_MINUTES * 60);
@@ -137,25 +140,20 @@ export function TestModeClient() {
   if (status === "idle") {
     return (
       <div className="space-y-6">
-        <section className="rounded-md border border-border bg-panel p-5">
-          <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-            Test Mode
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold text-foreground">
-            Timed 20-question FAR mini testlet
-          </h1>
-          <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-            Questions are pulled proportionally across the three blueprint areas.
-            Feedback is held until the end so the flow feels closer to exam day.
-          </p>
-          <button
-            type="button"
-            onClick={startTest}
-            className="mt-5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
-          >
-            Start testlet
-          </button>
-        </section>
+        <PageHeader
+          eyebrow="Mini test"
+          title="Timed 20-question CPA-level testlet"
+          description="Only CPA-level MCQs are pulled, proportionally across the three blueprint areas."
+          actions={
+            <button
+              type="button"
+              onClick={startTest}
+              className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
+            >
+              Start testlet
+            </button>
+          }
+        />
       </div>
     );
   }
@@ -163,21 +161,16 @@ export function TestModeClient() {
   if (status === "finished" && result) {
     return (
       <div className="space-y-6">
-        <section className="rounded-md border border-border bg-panel p-5">
-          <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-            Results
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold text-foreground">
-            {result.scorePercent}% score
-          </h1>
-          <p className="mt-3 text-base text-slate-600">
-            {result.correctCount} of {testQuestions.length} questions correct.
-          </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <PageHeader
+          eyebrow="Results"
+          title={`${result.scorePercent}% score`}
+          description={`${result.correctCount} of ${testQuestions.length} questions correct.`}
+          stats={
+            <div className="grid gap-3 sm:grid-cols-3">
             {areas.map((area) => (
               <div
                 key={area.id}
-                className="rounded-md border border-border bg-panel-muted p-4"
+                className="rounded-md border border-border bg-panel-muted p-4 shadow-sm"
               >
                 <p className="text-sm font-semibold text-slate-700">
                   {area.shortTitle}
@@ -187,17 +180,20 @@ export function TestModeClient() {
                 </p>
               </div>
             ))}
-          </div>
-          <button
-            type="button"
-            onClick={startTest}
-            className="mt-5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
-          >
-            Start a new testlet
-          </button>
-        </section>
+            </div>
+          }
+          actions={
+            <button
+              type="button"
+              onClick={startTest}
+              className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
+            >
+              New testlet
+            </button>
+          }
+        />
 
-        <section className="rounded-md border border-border bg-panel p-5">
+        <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground">
             Missed Questions
           </h2>
@@ -212,7 +208,7 @@ export function TestModeClient() {
                 return (
                   <article
                     key={question.id}
-                    className="rounded-md border border-border bg-white p-4"
+                    className="rounded-md border border-border bg-white p-4 shadow-sm"
                   >
                     <p className="text-sm font-semibold text-slate-500">
                       {topic?.name}
@@ -226,7 +222,7 @@ export function TestModeClient() {
                     {topic ? (
                       <Link
                         href={`/study/${topic.areaId}/${topic.id}`}
-                        className="mt-3 inline-flex rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                        className="mt-3 inline-flex rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
                       >
                         Review guide
                       </Link>
@@ -243,17 +239,17 @@ export function TestModeClient() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-md border border-border bg-panel p-5">
+      <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
               Question {currentIndex + 1} of {testQuestions.length}
             </p>
             <h1 className="mt-2 text-2xl font-semibold text-foreground">
-              Timed FAR testlet
+              Timed CPA-level testlet
             </h1>
           </div>
-          <div className="rounded-md border border-border bg-panel-muted px-4 py-3 text-lg font-semibold text-foreground">
+          <div className="rounded-md border border-border bg-foreground px-4 py-3 text-lg font-semibold text-white shadow-sm">
             {formatTime(secondsRemaining)}
           </div>
         </div>
@@ -264,7 +260,7 @@ export function TestModeClient() {
       </section>
 
       {currentQuestion ? (
-        <section className="rounded-md border border-border bg-panel p-5">
+        <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
           <p className="text-sm font-semibold text-slate-500">
             {getArea(currentQuestion.areaId)?.shortTitle}
           </p>
@@ -292,7 +288,7 @@ export function TestModeClient() {
               type="button"
               onClick={() => setCurrentIndex((current) => Math.max(0, current - 1))}
               disabled={currentIndex === 0}
-              className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2"
+              className="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2"
             >
               Previous
             </button>
@@ -305,7 +301,7 @@ export function TestModeClient() {
                   )
                 }
                 disabled={currentIndex === testQuestions.length - 1}
-                className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2"
+                className="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2"
               >
                 Next
               </button>

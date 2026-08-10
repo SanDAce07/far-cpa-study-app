@@ -41,6 +41,11 @@ export default async function StudyTopicPage({
     notFound();
   }
 
+  const primaryRules = guide.keyRules.slice(0, 4);
+  const remainingRules = guide.keyRules.slice(4);
+  const primaryPitfalls = guide.commonPitfalls.slice(0, 3);
+  const remainingPitfalls = guide.commonPitfalls.slice(3);
+
   return (
     <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
       <TopicNav activeTopicId={topic.id} />
@@ -70,7 +75,7 @@ export default async function StudyTopicPage({
             {relatedDrills.length > 0 ? (
               <Link
                 href="/drills"
-                className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                className="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
               >
                 Drill formulas
               </Link>
@@ -78,14 +83,14 @@ export default async function StudyTopicPage({
             {relatedSimulations.length > 0 ? (
               <Link
                 href="/simulations"
-                className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                className="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
               >
                 Work simulations
               </Link>
             ) : null}
             <Link
               href={`/study/${area.id}`}
-              className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+              className="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
             >
               Back to area
             </Link>
@@ -95,105 +100,78 @@ export default async function StudyTopicPage({
         <section className="grid gap-4 lg:grid-cols-3">
           <div className="rounded-md border border-border bg-panel p-5">
             <h2 className="text-xl font-semibold text-foreground">
+              Practice Paths
+            </h2>
+            <div className="mt-4 grid gap-2 text-sm text-slate-700">
+              <Link
+                href={`/practice/${topic.id}`}
+                className="rounded-md border border-border bg-white px-3 py-2 font-semibold transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+              >
+                MCQs for this topic
+              </Link>
+              {relatedDrills.length > 0 ? (
+                <Link
+                  href="/drills"
+                  className="rounded-md border border-border bg-white px-3 py-2 font-semibold transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                >
+                  {relatedDrills.length} formula drill{relatedDrills.length === 1 ? "" : "s"}
+                </Link>
+              ) : null}
+              {relatedSimulations.length > 0 ? (
+                <Link
+                  href="/simulations"
+                  className="rounded-md border border-border bg-white px-3 py-2 font-semibold transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                >
+                  {relatedSimulations.length} simulation{relatedSimulations.length === 1 ? "" : "s"}
+                </Link>
+              ) : null}
+            </div>
+          </div>
+          <div className="rounded-md border border-border bg-panel p-5">
+            <h2 className="text-xl font-semibold text-foreground">
               Blueprint Skills
             </h2>
-            <ul className="mt-4 space-y-3">
-              {blueprintTasks.map((task) => (
-                <li key={task.id} className="text-sm leading-6 text-slate-700">
-                  <span className="font-semibold text-accent-strong">
-                    {task.skillLevel}:
-                  </span>{" "}
-                  {task.task}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-md border border-border bg-panel p-5">
-            <h2 className="text-xl font-semibold text-foreground">
-              Related Drills
-            </h2>
-            {relatedDrills.length === 0 ? (
-              <p className="mt-4 text-sm leading-6 text-slate-600">
-                No separate drill is needed for this topic yet.
-              </p>
-            ) : (
-              <ul className="mt-4 space-y-2 text-sm leading-6 text-slate-700">
-                {relatedDrills.map((drill) => (
-                  <li key={drill.id}>{drill.title}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div className="rounded-md border border-border bg-panel p-5">
-            <h2 className="text-xl font-semibold text-foreground">
-              Related Simulations
-            </h2>
-            {relatedSimulations.length === 0 ? (
-              <p className="mt-4 text-sm leading-6 text-slate-600">
-                Use MCQs and drills for this topic, then test mixed cases in the
-                full exam.
-              </p>
-            ) : (
-              <ul className="mt-4 space-y-2 text-sm leading-6 text-slate-700">
-                {relatedSimulations.map((simulation) => (
-                  <li key={simulation.id}>
-                    <Link
-                      href={`/simulations/${simulation.id}`}
-                      className="font-semibold text-accent-strong hover:underline"
-                    >
-                      {simulation.title}
-                    </Link>
+            <p className="mt-4 text-sm leading-6 text-slate-600">
+              {blueprintTasks.length} tested skill{blueprintTasks.length === 1 ? "" : "s"} mapped to this topic.
+            </p>
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm font-semibold text-accent-strong">
+                View blueprint tasks
+              </summary>
+              <ul className="mt-3 space-y-3">
+                {blueprintTasks.map((task) => (
+                  <li key={task.id} className="text-sm leading-6 text-slate-700">
+                    <span className="font-semibold text-accent-strong">
+                      {task.skillLevel}:
+                    </span>{" "}
+                    {task.task}
                   </li>
                 ))}
               </ul>
-            )}
+            </details>
           </div>
-        </section>
-
-        <section className="rounded-md border border-border bg-panel p-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div>
+          <div className="rounded-md border border-border bg-panel p-5">
               <h2 className="text-xl font-semibold text-foreground">
-                F1-F6 Course Guide Links
+              F1-F6 Links
               </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                These modules come from the Word study files you uploaded and are
-                matched to this blueprint topic.
-              </p>
-            </div>
-            <Link
-              href="/course-guide"
-              className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
-            >
-              Open F1-F6 guide
-            </Link>
+              {relatedCourseModules.length === 0 ? (
+                <p className="mt-4 text-sm leading-6 text-slate-600">
+                  No direct course-note module is mapped yet.
+                </p>
+              ) : (
+                <div className="mt-4 grid gap-2">
+                  {relatedCourseModules.map((module) => (
+                    <Link
+                      key={module.id}
+                      href={`/course-guide/${module.courseId}#${module.id}`}
+                      className="rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                    >
+                      {module.courseId.toUpperCase()} {module.moduleCode}: {module.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
           </div>
-          {relatedCourseModules.length === 0 ? (
-            <p className="mt-4 text-sm leading-6 text-slate-600">
-              No direct F1-F6 module is mapped yet, but the blueprint guide below
-              still covers the topic.
-            </p>
-          ) : (
-            <div className="mt-5 grid gap-3 md:grid-cols-2">
-              {relatedCourseModules.map((module) => (
-                <Link
-                  key={module.id}
-                  href={`/course-guide/${module.courseId}#${module.id}`}
-                  className="rounded-md border border-border bg-white p-4 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
-                >
-                  <p className="text-sm font-semibold text-accent-strong">
-                    {module.courseId.toUpperCase()} {module.moduleCode}
-                  </p>
-                  <h3 className="mt-2 text-base font-semibold text-foreground">
-                    {module.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">
-                    {module.summary}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          )}
         </section>
 
         <section className="rounded-md border border-border bg-panel p-5">
@@ -205,9 +183,76 @@ export default async function StudyTopicPage({
           </div>
         </section>
 
+        <section className="grid gap-4 lg:grid-cols-2">
+          <div className="rounded-md border border-border bg-panel p-5">
+            <h2 className="text-xl font-semibold text-foreground">Key Rules</h2>
+            <ul className="mt-4 space-y-3">
+              {primaryRules.map((rule) => (
+                <li key={rule} className="flex gap-3 text-sm leading-6 text-slate-700">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" />
+                  <span>{rule}</span>
+                </li>
+              ))}
+            </ul>
+            {remainingRules.length > 0 ? (
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-semibold text-accent-strong">
+                  More key rules
+                </summary>
+                <ul className="mt-3 space-y-3">
+                  {remainingRules.map((rule) => (
+                    <li key={rule} className="flex gap-3 text-sm leading-6 text-slate-700">
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" />
+                      <span>{rule}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </div>
+          <div className="rounded-md border border-border bg-panel p-5">
+            <h2 className="text-xl font-semibold text-foreground">
+              Common Pitfalls
+            </h2>
+            <ul className="mt-4 space-y-3">
+              {primaryPitfalls.map((pitfall) => (
+                <li
+                  key={pitfall}
+                  className="flex gap-3 text-sm leading-6 text-slate-700"
+                >
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-warning" />
+                  <span>{pitfall}</span>
+                </li>
+              ))}
+            </ul>
+            {remainingPitfalls.length > 0 ? (
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-semibold text-accent-strong">
+                  More pitfalls
+                </summary>
+                <ul className="mt-3 space-y-3">
+                  {remainingPitfalls.map((pitfall) => (
+                    <li
+                      key={pitfall}
+                      className="flex gap-3 text-sm leading-6 text-slate-700"
+                    >
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-warning" />
+                      <span>{pitfall}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </div>
+        </section>
+
         {deepDive ? (
-          <>
-            <section className="rounded-md border border-border bg-panel p-5">
+          <details className="rounded-md border border-border bg-panel p-5">
+            <summary className="cursor-pointer text-xl font-semibold text-foreground">
+              Deep reference
+            </summary>
+            <div className="mt-5 space-y-6">
+              <section>
               <h2 className="text-xl font-semibold text-foreground">
                 Concepts to Understand
               </h2>
@@ -221,9 +266,9 @@ export default async function StudyTopicPage({
                   </li>
                 ))}
               </ul>
-            </section>
+              </section>
 
-            <section className="rounded-md border border-border bg-panel p-5">
+              <section>
               <h2 className="text-xl font-semibold text-foreground">
                 Formulas and Calculations
               </h2>
@@ -245,10 +290,10 @@ export default async function StudyTopicPage({
                   </article>
                 ))}
               </div>
-            </section>
+              </section>
 
-            <section className="grid gap-4 lg:grid-cols-2">
-              <div className="rounded-md border border-border bg-panel p-5">
+              <section className="grid gap-4 lg:grid-cols-2">
+              <div>
                 <h2 className="text-xl font-semibold text-foreground">
                   Accounting Rules to Follow
                 </h2>
@@ -263,7 +308,7 @@ export default async function StudyTopicPage({
                   ))}
                 </ol>
               </div>
-              <div className="rounded-md border border-border bg-panel p-5">
+              <div>
                 <h2 className="text-xl font-semibold text-foreground">
                   FAR Exam Focus
                 </h2>
@@ -276,9 +321,9 @@ export default async function StudyTopicPage({
                   ))}
                 </ul>
               </div>
-            </section>
+              </section>
 
-            <section className="rounded-md border border-border bg-panel p-5">
+              <section>
               <h2 className="text-xl font-semibold text-foreground">
                 Accounting Treatment and Entries
               </h2>
@@ -319,39 +364,10 @@ export default async function StudyTopicPage({
                   </article>
                 ))}
               </div>
-            </section>
-          </>
+              </section>
+            </div>
+          </details>
         ) : null}
-
-        <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-md border border-border bg-panel p-5">
-            <h2 className="text-xl font-semibold text-foreground">Key Rules</h2>
-            <ul className="mt-4 space-y-3">
-              {guide.keyRules.map((rule) => (
-                <li key={rule} className="flex gap-3 text-sm leading-6 text-slate-700">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" />
-                  <span>{rule}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-md border border-border bg-panel p-5">
-            <h2 className="text-xl font-semibold text-foreground">
-              Common Pitfalls
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {guide.commonPitfalls.map((pitfall) => (
-                <li
-                  key={pitfall}
-                  className="flex gap-3 text-sm leading-6 text-slate-700"
-                >
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-warning" />
-                  <span>{pitfall}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
 
         <section className="rounded-md border border-border bg-panel p-5">
           <h2 className="text-xl font-semibold text-foreground">Worked Example</h2>

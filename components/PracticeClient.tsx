@@ -1,13 +1,14 @@
 "use client";
 
 import { FeedbackPanel } from "@/components/FeedbackPanel";
+import { PageHeader } from "@/components/PageHeader";
 import { useProgress } from "@/components/ProgressProvider";
 import { QuestionCard } from "@/components/QuestionCard";
 import { areas } from "@/data/areas";
 import { getTopic, getTopicsByArea, topics } from "@/data/topics";
 import { getFilteredQuestions, getNextQuestion } from "@/lib/questionBank";
 import type { AreaId, Question } from "@/types";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export function PracticeClient({
   initialAreaId,
@@ -16,20 +17,19 @@ export function PracticeClient({
   initialAreaId?: AreaId;
   initialTopicId?: string;
 }) {
-  const { progress, recordQuestionAttempt } = useProgress();
+  const { progress, ready, recordQuestionAttempt } = useProgress();
   const [areaId, setAreaId] = useState<AreaId | "all">(initialAreaId ?? "all");
   const [topicId, setTopicId] = useState(initialTopicId ?? "all");
-  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(() =>
-    getNextQuestion({
-      areaId: initialAreaId,
-      topicId: initialTopicId,
-    }),
-  );
+  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
+  const [questionReady, setQuestionReady] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [sessionCorrectIds, setSessionCorrectIds] = useState<string[]>([]);
+  const [cpaLevelOnly, setCpaLevelOnly] = useState(false);
+  const initializedQuestion = useRef(false);
 
   const areaFilter = areaId === "all" ? undefined : areaId;
   const topicFilter = topicId === "all" ? undefined : topicId;
+  const qualityTierFilter = cpaLevelOnly ? "cpa-level" : undefined;
   const availableTopics = useMemo(() => {
     if (areaFilter) {
       return getTopicsByArea(areaFilter);
@@ -40,8 +40,26 @@ export function PracticeClient({
   const questionCount = getFilteredQuestions({
     areaId: areaFilter,
     topicId: topicFilter,
+    qualityTier: qualityTierFilter,
   }).length;
   const activeTopic = topicFilter ? getTopic(topicFilter) : null;
+
+  useEffect(() => {
+    if (!ready || initializedQuestion.current) {
+      return;
+    }
+
+    initializedQuestion.current = true;
+    setCurrentQuestion(
+      getNextQuestion({
+        areaId: initialAreaId,
+        topicId: initialTopicId,
+        qualityTier: qualityTierFilter,
+        progress,
+      }),
+    );
+    setQuestionReady(true);
+  }, [initialAreaId, initialTopicId, progress, qualityTierFilter, ready]);
 
   function handleAreaChange(nextAreaId: AreaId | "all") {
     setAreaId(nextAreaId);
@@ -51,6 +69,7 @@ export function PracticeClient({
     setCurrentQuestion(
       getNextQuestion({
         areaId: nextAreaId === "all" ? undefined : nextAreaId,
+        qualityTier: qualityTierFilter,
         progress,
       }),
     );
@@ -64,6 +83,21 @@ export function PracticeClient({
       getNextQuestion({
         areaId: areaFilter,
         topicId: nextTopicId === "all" ? undefined : nextTopicId,
+        qualityTier: qualityTierFilter,
+        progress,
+      }),
+    );
+  }
+
+  function handleCpaLevelOnlyChange(nextCpaLevelOnly: boolean) {
+    setCpaLevelOnly(nextCpaLevelOnly);
+    setSelectedIndex(null);
+    setSessionCorrectIds([]);
+    setCurrentQuestion(
+      getNextQuestion({
+        areaId: areaFilter,
+        topicId: topicFilter,
+        qualityTier: nextCpaLevelOnly ? "cpa-level" : undefined,
         progress,
       }),
     );
@@ -92,6 +126,7 @@ export function PracticeClient({
       getNextQuestion({
         areaId: areaFilter,
         topicId: topicFilter,
+        qualityTier: qualityTierFilter,
         excludeQuestionIds: sessionCorrectIds,
         progress,
       }),
@@ -100,27 +135,34 @@ export function PracticeClient({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-md border border-border bg-panel p-5">
-        <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-          Practice Question Bank
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">
-          {activeTopic ? activeTopic.name : "Filter by FAR area or topic"}
-        </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-          Answer CPA-style multiple-choice questions with instant feedback and
-          full rationales. Correct answers are skipped for the rest of this
-          practice session.
-        </p>
-      </section>
+      <PageHeader
+        eyebrow="MCQ practice"
+        title={activeTopic ? activeTopic.name : "Choose an area or topic"}
+        description={
+          cpaLevelOnly
+            ? "Work CPA-level scenario questions with instant rationales."
+            : "Work CPA-style questions with instant rationales."
+        }
+        stats={
+          <div className="w-full rounded-md border border-border bg-panel-muted p-4 sm:w-56">
+            <p className="text-xs font-semibold uppercase tracking-normal text-slate-500">
+              {cpaLevelOnly ? "CPA-level only" : "Available now"}
+            </p>
+            <p className="mt-1 text-3xl font-semibold text-foreground">
+              {questionCount}
+            </p>
+            <p className="text-sm text-slate-500">questions</p>
+          </div>
+        }
+      />
 
-      <section className="grid gap-3 rounded-md border border-border bg-panel p-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+      <section className="grid gap-3 rounded-md border border-border bg-panel p-4 shadow-sm lg:grid-cols-[1fr_1fr_auto] lg:items-end">
         <label className="space-y-2 text-sm font-semibold text-slate-700">
           FAR area
           <select
             value={areaId}
             onChange={(event) => handleAreaChange(event.target.value as AreaId | "all")}
-            className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm font-normal text-foreground"
+            className="w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm font-normal text-foreground shadow-sm"
           >
             <option value="all">All areas</option>
             {areas.map((area) => (
@@ -135,7 +177,7 @@ export function PracticeClient({
           <select
             value={topicId}
             onChange={(event) => handleTopicChange(event.target.value)}
-            className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm font-normal text-foreground"
+            className="w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm font-normal text-foreground shadow-sm"
           >
             <option value="all">All topics</option>
             {availableTopics.map((topic) => (
@@ -145,19 +187,29 @@ export function PracticeClient({
             ))}
           </select>
         </label>
-        <div className="rounded-md bg-panel-muted px-3 py-2 text-sm font-semibold text-slate-700">
-          {questionCount} questions
-        </div>
+        <label className="flex items-center justify-between gap-3 rounded-md border border-border bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
+          <span>CPA-level only</span>
+          <input
+            type="checkbox"
+            checked={cpaLevelOnly}
+            onChange={(event) => handleCpaLevelOnlyChange(event.target.checked)}
+            className="h-4 w-4 accent-accent"
+          />
+        </label>
       </section>
 
-      {currentQuestion ? (
-        <div className="grid gap-4 lg:grid-cols-[1fr_420px]">
+      {!questionReady ? (
+        <section className="rounded-md border border-border bg-panel p-5 text-sm leading-6 text-slate-600 shadow-sm">
+          Loading your next question...
+        </section>
+      ) : currentQuestion ? (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           <QuestionCard
             question={currentQuestion}
             selectedIndex={selectedIndex}
             onSelect={handleSelect}
           />
-          <div className="space-y-4">
+          <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
             <FeedbackPanel
               question={currentQuestion}
               selectedIndex={selectedIndex}
@@ -166,19 +218,19 @@ export function PracticeClient({
               <button
                 type="button"
                 onClick={handleNext}
-                className="w-full rounded-md bg-accent px-4 py-3 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
+                className="w-full rounded-md bg-accent px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-strong focus-visible:outline-2"
               >
                 Next question
               </button>
             ) : (
-              <div className="rounded-md border border-border bg-panel p-4 text-sm leading-6 text-slate-600">
+              <div className="rounded-md border border-border bg-panel p-4 text-sm leading-6 text-slate-600 shadow-sm">
                 Choose an answer to see feedback and a rationale.
               </div>
             )}
           </div>
         </div>
       ) : (
-        <section className="rounded-md border border-border bg-panel p-5">
+        <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground">
             Session complete
           </h2>
@@ -195,6 +247,7 @@ export function PracticeClient({
                 getNextQuestion({
                   areaId: areaFilter,
                   topicId: topicFilter,
+                  qualityTier: qualityTierFilter,
                   progress,
                 }),
               );

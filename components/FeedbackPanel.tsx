@@ -20,10 +20,10 @@ export function FeedbackPanel({
 
   return (
     <section
-      className={`rounded-md border p-5 ${
+      className={`rounded-md border p-5 shadow-[var(--shadow-card)] ${
         correct
-          ? "border-success bg-green-50 text-green-950"
-          : "border-danger bg-rose-50 text-rose-950"
+          ? "border-success/70 bg-[linear-gradient(135deg,#f0fdf4,#ffffff)] text-green-950"
+          : "border-danger/70 bg-[linear-gradient(135deg,#fff1f2,#ffffff)] text-rose-950"
       }`}
       aria-live="polite"
     >
@@ -35,7 +35,7 @@ export function FeedbackPanel({
       {topic ? (
         <Link
           href={`/study/${topic.areaId}/${topic.id}`}
-          className="mt-4 inline-flex rounded-md border border-current px-3 py-2 text-sm font-semibold transition hover:bg-white/60 focus-visible:outline-2"
+          className="mt-4 inline-flex rounded-md border border-current bg-white/50 px-3 py-2 text-sm font-semibold transition hover:bg-white focus-visible:outline-2"
         >
           Review study guide
         </Link>

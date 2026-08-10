@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { getArea } from "@/data/areas";
 import { getTopicsByArea } from "@/data/topics";
 import Link from "next/link";
@@ -25,20 +26,16 @@ export default async function StudyAreaPage({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-md border border-border bg-panel p-5">
-        <p className="text-sm font-semibold text-accent-strong">{area.weight}</p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">
-          {area.title}
-        </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-          {area.description}
-        </p>
-      </section>
+      <PageHeader
+        eyebrow={area.weight}
+        title={area.title}
+        description={area.description}
+      />
       <section className="grid gap-3">
         {areaTopics.map((topic) => (
           <article
             key={topic.id}
-            className="rounded-md border border-border bg-panel p-4"
+            className="rounded-md border border-border bg-panel p-4 shadow-sm transition hover:border-accent/40 hover:shadow-[var(--shadow-soft)]"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -58,7 +55,7 @@ export default async function StudyAreaPage({
                 </Link>
                 <Link
                   href={`/practice/${topic.id}`}
-                  className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                  className="rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
                 >
                   Practice
                 </Link>

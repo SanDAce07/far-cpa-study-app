@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/PageHeader";
 import { ProgressBar } from "@/components/ProgressBar";
 import { useProgress } from "@/components/ProgressProvider";
 import { areas, getArea } from "@/data/areas";
@@ -42,19 +43,12 @@ export function SimulationHubClient() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-md border border-border bg-panel p-5">
-        <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-          Task-Based Simulations
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">
-          Practice applied FAR cases with exhibits
-        </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-          These simulations train the calculation, classification, and journal-entry
-          decisions that MCQs alone do not fully test. Aim to complete the
-          primary-prep simulation gate before relying on full exam scores.
-        </p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <PageHeader
+        eyebrow="Simulations"
+        title="Practice applied FAR cases"
+        description="Work calculation, classification, and journal-entry cases with exhibits."
+        stats={
+          <div className="grid gap-3 sm:grid-cols-3">
           <Metric label="Completed" value={`${completedCount}/${simulations.length}`} />
           <Metric label="Average best" value={averageBest === null ? "-" : `${averageBest}%`} />
           <Metric
@@ -66,16 +60,17 @@ export function SimulationHubClient() {
                 : "Build"
             }
           />
-        </div>
-      </section>
+          </div>
+        }
+      />
 
-      <section className="rounded-md border border-border bg-panel p-4">
+      <section className="rounded-md border border-border bg-panel p-4 shadow-sm">
         <label className="space-y-2 text-sm font-semibold text-slate-700">
           FAR area
           <select
             value={areaFilter}
             onChange={(event) => setAreaFilter(event.target.value as AreaId | "all")}
-            className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm font-normal text-foreground sm:max-w-md"
+            className="w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm font-normal text-foreground shadow-sm sm:max-w-md"
           >
             <option value="all">All areas</option>
             {areas.map((area) => (
@@ -96,7 +91,7 @@ export function SimulationHubClient() {
           return (
             <article
               key={simulation.id}
-              className="rounded-md border border-border bg-panel p-5"
+              className="rounded-md border border-border bg-panel p-5 shadow-sm transition hover:border-accent/40 hover:shadow-[var(--shadow-soft)]"
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -154,7 +149,7 @@ export function SimulationHubClient() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-border bg-panel-muted p-3">
+    <div className="rounded-md border border-border bg-panel-muted p-3 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-normal text-slate-500">
         {label}
       </p>

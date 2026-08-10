@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/PageHeader";
 import { ProgressBar } from "@/components/ProgressBar";
 import { useProgress } from "@/components/ProgressProvider";
 import { areas, getArea } from "@/data/areas";
@@ -8,6 +9,7 @@ import { simulations } from "@/data/simulations";
 import { REVIEW_THRESHOLD_PERCENT } from "@/lib/config";
 import { getAllAreaStats, getTopicRows } from "@/lib/progress";
 import { getReadinessReport } from "@/lib/readiness";
+import Link from "next/link";
 import { useState } from "react";
 
 export function ProgressClient() {
@@ -23,32 +25,32 @@ export function ProgressClient() {
   const fullExamAttempts = progress.testHistory.filter(
     (test) => test.mode === "full",
   ).length;
+  const priorityRows = topicRows
+    .filter(({ stats }) => {
+      if (stats.accuracyPercent === null) {
+        return !stats.reviewed;
+      }
+
+      return stats.accuracyPercent < REVIEW_THRESHOLD_PERCENT;
+    })
+    .slice(0, 8);
 
   return (
     <div className="space-y-6">
-      <section className="rounded-md border border-border bg-panel p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-normal text-accent-strong">
-              Progress
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold text-foreground">
-              Topic accuracy and review coverage
-            </h1>
-            <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-              Accuracy is based on the latest result for each attempted question.
-              Topics below {REVIEW_THRESHOLD_PERCENT}% are highlighted for review.
-            </p>
-          </div>
+      <PageHeader
+        eyebrow="Progress"
+        title="Topic accuracy and review coverage"
+        description={`Accuracy uses the latest result for each attempted question. Topics below ${REVIEW_THRESHOLD_PERCENT}% are highlighted for review.`}
+        actions={
           <button
             type="button"
             onClick={() => setConfirmingReset(true)}
-            className="rounded-md border border-danger px-4 py-2 text-sm font-semibold text-danger transition hover:bg-rose-50 focus-visible:outline-2"
+            className="rounded-md border border-danger bg-white px-4 py-2 text-sm font-semibold text-danger transition hover:bg-rose-50 focus-visible:outline-2"
           >
             Reset progress
           </button>
-        </div>
-      </section>
+        }
+      />
 
       <section className="grid gap-4 md:grid-cols-3">
         {areaStats.map((stats) => {
@@ -60,7 +62,7 @@ export function ProgressClient() {
           return (
             <article
               key={stats.areaId}
-              className="rounded-md border border-border bg-panel p-5"
+              className="rounded-md border border-border bg-panel p-5 shadow-sm"
             >
               <h2 className="text-lg font-semibold text-foreground">
                 {area.shortTitle}
@@ -86,7 +88,7 @@ export function ProgressClient() {
       </section>
 
       <section className="grid gap-4 md:grid-cols-4">
-        <article className="rounded-md border border-border bg-panel p-5">
+        <article className="rounded-md border border-border bg-panel p-5 shadow-sm">
           <h2 className="text-lg font-semibold text-foreground">Readiness</h2>
           <p className="mt-2 text-3xl font-semibold text-accent-strong">
             {readiness.score}%
@@ -95,7 +97,7 @@ export function ProgressClient() {
             Weighted study, MCQ, simulation, drill, and exam rehearsal signal.
           </p>
         </article>
-        <article className="rounded-md border border-border bg-panel p-5">
+        <article className="rounded-md border border-border bg-panel p-5 shadow-sm">
           <h2 className="text-lg font-semibold text-foreground">Simulations</h2>
           <p className="mt-2 text-3xl font-semibold text-foreground">
             {completedSimulations}/{simulations.length}
@@ -104,7 +106,7 @@ export function ProgressClient() {
             Average best score: {readiness.simulationAveragePercent ?? 0}%
           </p>
         </article>
-        <article className="rounded-md border border-border bg-panel p-5">
+        <article className="rounded-md border border-border bg-panel p-5 shadow-sm">
           <h2 className="text-lg font-semibold text-foreground">Drills</h2>
           <p className="mt-2 text-3xl font-semibold text-foreground">
             {attemptedDrills}/{formulaDrills.length}
@@ -113,7 +115,7 @@ export function ProgressClient() {
             Latest accuracy: {readiness.drillAccuracyPercent ?? 0}%
           </p>
         </article>
-        <article className="rounded-md border border-border bg-panel p-5">
+        <article className="rounded-md border border-border bg-panel p-5 shadow-sm">
           <h2 className="text-lg font-semibold text-foreground">Full Exams</h2>
           <p className="mt-2 text-3xl font-semibold text-foreground">
             {fullExamAttempts}
@@ -124,10 +126,59 @@ export function ProgressClient() {
         </article>
       </section>
 
-      <section className="overflow-hidden rounded-md border border-border bg-panel">
-        <div className="border-b border-border p-5">
-          <h2 className="text-xl font-semibold text-foreground">Topic Detail</h2>
-        </div>
+      <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
+        <h2 className="text-xl font-semibold text-foreground">Review Priorities</h2>
+        {priorityRows.length === 0 ? (
+          <p className="mt-3 text-sm leading-6 text-slate-600">
+            No priority topics yet.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-3">
+            {priorityRows.map(({ topic, stats }) => {
+              const area = getArea(topic.areaId);
+              return (
+                <article
+                  key={topic.id}
+                  className="grid gap-3 rounded-md border border-border bg-white p-4 shadow-sm lg:grid-cols-[1fr_auto] lg:items-center"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-accent-strong">
+                      {area?.shortTitle}
+                    </p>
+                    <h3 className="mt-1 text-base font-semibold text-foreground">
+                      {topic.name}
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {stats.accuracyPercent === null
+                        ? "Not reviewed or practiced yet"
+                        : `${stats.accuracyPercent}% latest-question accuracy`}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/study/${topic.areaId}/${topic.id}`}
+                      className="rounded-md border border-border bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent hover:bg-accent-soft focus-visible:outline-2"
+                    >
+                      Study
+                    </Link>
+                    <Link
+                      href={`/practice/${topic.id}`}
+                      className="rounded-md bg-accent px-3 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong focus-visible:outline-2"
+                    >
+                      Practice
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <details className="overflow-hidden rounded-md border border-border bg-panel shadow-sm">
+        <summary className="cursor-pointer border-b border-border p-5 text-xl font-semibold text-foreground">
+          Full Topic Table
+        </summary>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-border text-sm">
             <thead className="bg-panel-muted text-left text-xs uppercase tracking-normal text-slate-500">
@@ -200,9 +251,9 @@ export function ProgressClient() {
             </tbody>
           </table>
         </div>
-      </section>
+      </details>
 
-      <section className="rounded-md border border-border bg-panel p-5">
+      <section className="rounded-md border border-border bg-panel p-5 shadow-sm">
         <h2 className="text-xl font-semibold text-foreground">Test History</h2>
         {progress.testHistory.length === 0 ? (
           <p className="mt-3 text-sm leading-6 text-slate-600">
@@ -213,7 +264,7 @@ export function ProgressClient() {
             {progress.testHistory.map((test) => (
               <article
                 key={`${test.date}-${test.scorePercent}`}
-                className="rounded-md border border-border bg-white p-4"
+                className="rounded-md border border-border bg-white p-4 shadow-sm"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -266,7 +317,7 @@ export function ProgressClient() {
               <button
                 type="button"
                 onClick={() => setConfirmingReset(false)}
-                className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-panel-muted focus-visible:outline-2"
+                className="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-panel-muted focus-visible:outline-2"
               >
                 Cancel
               </button>
